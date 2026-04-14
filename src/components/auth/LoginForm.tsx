@@ -35,48 +35,40 @@ export default function LoginForm() {
     }
   }
 
+  const inputClass = "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-colors"
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium text-[var(--text-primary)]">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
           Email
         </label>
-        <input
-          id="email"
-          type="email"
-          required
-          value={email}
+        <input id="email" type="email" required value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="tu@esempio.com"
-          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-        />
+          placeholder="tu@esempio.com" className={inputClass} />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="text-sm font-medium text-[var(--text-primary)]">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
           Password
         </label>
-        <input
-          id="password"
-          type="password"
-          required
-          value={password}
+        <input id="password" type="password" required value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-        />
+          placeholder="••••••••" className={inputClass} />
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
+        <p role="alert" className="text-sm text-red-400">{error}</p>
       )}
 
       <button
         type="submit"
         disabled={loading}
-        className="rounded-[9999px] bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+        className="mt-1 cursor-pointer rounded-[9999px] py-2.5 text-sm font-semibold text-white transition-all disabled:opacity-50"
+        style={{
+          background: 'linear-gradient(135deg, #A855F7, #6D28D9)',
+          boxShadow: loading ? 'none' : '0 0 16px rgba(168,85,247,0.3)',
+        }}
       >
         {loading ? 'Accesso...' : 'Accedi'}
       </button>
