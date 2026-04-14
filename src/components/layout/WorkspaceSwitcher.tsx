@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { ChevronDown, Plus } from 'lucide-react'
 import { switchWorkspace } from '@/lib/workspace/actions'
 import type { Workspace } from '@/lib/types'
@@ -60,14 +61,14 @@ export default function WorkspaceSwitcher({ workspaces, activeWorkspace }: Props
               </button>
             ))}
             <div className="mt-1 border-t border-[var(--border)]">
-              <a
+              <Link
                 href="/clients"
                 onClick={() => setOpen(false)}
                 className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]"
               >
                 <Plus size={14} />
                 Nuovo workspace
-              </a>
+              </Link>
             </div>
           </div>
         </>

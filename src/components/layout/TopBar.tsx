@@ -14,10 +14,10 @@ export default async function TopBar() {
       <WorkspaceSwitcher workspaces={workspaces} activeWorkspace={activeWorkspace} />
       <Link
         href="/posts/new"
-        className="flex cursor-pointer items-center gap-2 rounded-[9999px] px-4 py-1.5 text-sm font-semibold text-white transition-all"
+        className="flex cursor-pointer items-center gap-2 rounded-[9999px] px-4 py-1.5 text-sm font-semibold text-white transition-[background,box-shadow]"
         style={{
-          background: 'linear-gradient(135deg, #A855F7, #6D28D9)',
-          boxShadow: '0 0 16px rgba(168,85,247,0.25)',
+          background: 'linear-gradient(135deg, var(--accent), var(--accent-dark))',
+          boxShadow: '0 0 16px var(--accent-glow)',
         }}
       >
         <Plus size={14} />
