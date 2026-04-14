@@ -48,6 +48,7 @@ body {
 }
 
 .animate-mount {
+  opacity: 0;
   animation: fadeSlideUp 200ms ease-out forwards;
 }
 
