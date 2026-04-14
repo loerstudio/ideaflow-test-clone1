@@ -7,7 +7,7 @@ export function getRedirectPath(
   pathname: string
 ): string | null {
   const isAuthRoute = pathname === '/login' || pathname === '/register'
-  const isClientRoute = pathname.startsWith('/client')
+  const isClientRoute = pathname === '/client' || pathname.startsWith('/client/')
   const isFreelancerRoute = !isAuthRoute && !isClientRoute && pathname !== '/'
 
   if (!isAuthenticated && !isAuthRoute) return '/login'
