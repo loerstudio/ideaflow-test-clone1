@@ -3,15 +3,17 @@
 @theme {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
   --color-text-primary: var(--text-primary);
   --color-text-muted: var(--text-muted);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-light: var(--accent-light);
+  --color-accent-dark: var(--accent-dark);
+  --color-accent-glow: var(--accent-glow);
+  --color-accent-subtle: var(--accent-subtle);
 
-  --font-family-sans: var(--font-inter), sans-serif;
-  --font-family-mono: var(--font-geist-mono), monospace;
+  --font-family-sans: 'Plus Jakarta Sans', sans-serif;
 
   --radius-card: 8px;
   --radius-modal: 12px;
@@ -19,30 +21,36 @@
 }
 
 :root {
-  --background: #FAFAF8;
-  --surface: #F2EFE9;
-  --border: #E0DDD7;
-  --text-primary: #1A1917;
-  --text-muted: #6B6560;
-  --accent: #C2703A;
-  --accent-hover: #A85C2E;
-  --accent-light: #F5E6D8;
+  --background:    #0F0F14;
+  --surface:       #17171F;
+  --surface-2:     #1C1C28;
+  --border:        rgba(168, 85, 247, 0.12);
+  --border-hover:  rgba(168, 85, 247, 0.25);
+  --text-primary:  #F0EAF8;
+  --text-muted:    #6D6D8A;
+  --accent:        #A855F7;
+  --accent-dark:   #6D28D9;
+  --accent-glow:   rgba(168, 85, 247, 0.25);
+  --accent-subtle: rgba(168, 85, 247, 0.08);
 }
 
-.dark {
-  --background: #131210;
-  --surface: #1E1C1A;
-  --border: #2C2926;
-  --text-primary: #F0EDE8;
-  --text-muted: #9A948E;
-  --accent: #D4845A;
-  --accent-hover: #E89A70;
-  --accent-light: #2E1F14;
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 * { box-sizing: border-box; }
+
 body {
   background-color: var(--background);
   color: var(--text-primary);
-  font-family: var(--font-inter), sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.animate-mount {
+  animation: fadeSlideUp 200ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mount { animation: none; }
 }
