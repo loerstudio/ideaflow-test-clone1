@@ -20,6 +20,7 @@ interface Props {
   workspaceIds?: string[]
   currentUserId?: string
   ideasPending?: number
+  appointmentsPending?: number
 }
 
 const NAV_ITEMS = [
@@ -42,6 +43,7 @@ export default function Sidebar({
   workspaceIds = [],
   currentUserId = '',
   ideasPending = 0,
+  appointmentsPending = 0,
 }: Props) {
   const pathname = usePathname()
 
@@ -97,6 +99,7 @@ export default function Sidebar({
         <Link href="/appointments" className={linkClass('/appointments')}>
           <CalendarCheck size={16} />
           Appuntamenti
+          <StaticBadge count={appointmentsPending} />
         </Link>
       </nav>
 
