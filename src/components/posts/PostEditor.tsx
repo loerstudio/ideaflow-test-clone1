@@ -3,9 +3,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createPost } from '@/lib/posts/actions'
+import { createPost, updatePost } from '@/lib/posts/actions'
 import PlatformTabs from './PlatformTabs'
-import type { Platform, PostStatus } from '@/lib/types'
+import type { Platform, PostStatus, PostWithVersions } from '@/lib/types'
 
 interface PlatformVersion {
   caption: string
@@ -24,16 +24,39 @@ const INITIAL_VERSIONS: Record<Platform, PlatformVersion> = {
 
 interface Props {
   workspaceId: string
+  initialPost?: PostWithVersions
 }
 
-export default function PostEditor({ workspaceId }: Props) {
+export default function PostEditor({ workspaceId, initialPost }: Props) {
   const router = useRouter()
-  const [title, setTitle] = useState('')
-  const [status, setStatus] = useState<PostStatus>('draft')
-  const [scheduledAt, setScheduledAt] = useState('')
-  const [selectedPlatforms, setSelectedPlatforms] = useState<Platform[]>([])
-  const [activePlatform, setActivePlatform] = useState<Platform | null>(null)
-  const [versions, setVersions] = useState(INITIAL_VERSIONS)
+
+  const initPlatforms = initialPost
+    ? (initialPost.post_versions.map((v) => v.platform) as Platform[])
+    : []
+
+  const initVersions = initialPost
+    ? initialPost.post_versions.reduce(
+        (acc, v) => ({
+          ...acc,
+          [v.platform]: {
+            caption: v.caption,
+            hashtags: v.hashtags.join(' '),
+          },
+        }),
+        { ...INITIAL_VERSIONS }
+      )
+    : INITIAL_VERSIONS
+
+  const [title, setTitle] = useState(initialPost?.title ?? '')
+  const [status, setStatus] = useState<PostStatus>(initialPost?.status ?? 'draft')
+  const [scheduledAt, setScheduledAt] = useState(
+    initialPost?.scheduled_at
+      ? new Date(initialPost.scheduled_at).toISOString().slice(0, 16)
+      : ''
+  )
+  const [selectedPlatforms, setSelectedPlatforms] = useState<Platform[]>(initPlatforms)
+  const [activePlatform, setActivePlatform] = useState<Platform | null>(initPlatforms[0] ?? null)
+  const [versions, setVersions] = useState(initVersions)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -75,20 +98,32 @@ export default function PostEditor({ workspaceId }: Props) {
     setLoading(true)
     setError(null)
     try {
-      await createPost({
-        title,
-        status,
-        scheduled_at: scheduledAt || null,
-        workspace_id: workspaceId,
-        versions: selectedPlatforms.map((p) => ({
-          platform: p,
-          caption: versions[p].caption,
-          hashtags: versions[p].hashtags
-            .split(/[\s,]+/)
-            .map((h) => h.trim())
-            .filter(Boolean),
-        })),
-      })
+      const versionPayload = selectedPlatforms.map((p) => ({
+        platform: p,
+        caption: versions[p].caption,
+        hashtags: versions[p].hashtags
+          .split(/[\s,]+/)
+          .map((h) => h.trim())
+          .filter(Boolean),
+      }))
+
+      if (initialPost) {
+        await updatePost({
+          postId: initialPost.id,
+          title,
+          status,
+          scheduled_at: scheduledAt || null,
+          versions: versionPayload,
+        })
+      } else {
+        await createPost({
+          title,
+          status,
+          scheduled_at: scheduledAt || null,
+          workspace_id: workspaceId,
+          versions: versionPayload,
+        })
+      }
       router.push('/calendar')
       router.refresh()
     } catch {
@@ -224,7 +259,7 @@ export default function PostEditor({ workspaceId }: Props) {
             boxShadow: loading ? 'none' : '0 0 16px rgba(168,85,247,0.25)',
           }}
         >
-          {loading ? 'Salvataggio...' : 'Salva post'}
+          {loading ? 'Salvataggio...' : initialPost ? 'Aggiorna post' : 'Salva post'}
         </button>
         <a
           href="/calendar"

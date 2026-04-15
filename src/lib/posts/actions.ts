@@ -45,6 +45,53 @@ export async function createPost(input: {
   revalidatePath('/dashboard')
 }
 
+export async function updatePost(input: {
+  postId: string
+  title: string
+  status: PostStatus
+  scheduled_at: string | null
+  versions: { platform: Platform; caption: string; hashtags: string[] }[]
+}): Promise<void> {
+  const supabase = await createClient()
+
+  const { error: postError } = await supabase
+    .from('posts')
+    .update({
+      title: input.title,
+      status: input.status,
+      scheduled_at: input.scheduled_at || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', input.postId)
+
+  if (postError) throw postError
+
+  // Delete existing versions and re-insert
+  const { error: deleteError } = await supabase
+    .from('post_versions')
+    .delete()
+    .eq('post_id', input.postId)
+
+  if (deleteError) throw deleteError
+
+  if (input.versions.length > 0) {
+    const { error: versionsError } = await supabase
+      .from('post_versions')
+      .insert(
+        input.versions.map((v) => ({
+          post_id: input.postId,
+          platform: v.platform,
+          caption: v.caption,
+          hashtags: v.hashtags,
+        }))
+      )
+    if (versionsError) throw versionsError
+  }
+
+  revalidatePath('/calendar')
+  revalidatePath('/dashboard')
+}
+
 export async function updatePostStatus(
   postId: string,
   status: PostStatus
