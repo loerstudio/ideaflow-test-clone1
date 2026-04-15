@@ -61,6 +61,7 @@ export default async function ClientsPage() {
                         <form action={removeClient.bind(null, ws.id, member.id)}>
                           <button
                             type="submit"
+                            aria-label={`Rimuovi ${member.email} da ${ws.name}`}
                             className="cursor-pointer text-[10px] text-[var(--text-muted)] transition-colors hover:text-red-400"
                           >
                             Rimuovi

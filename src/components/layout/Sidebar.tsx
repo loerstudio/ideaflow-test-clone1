@@ -43,7 +43,7 @@ export default function Sidebar() {
       <div className="flex items-center gap-3 px-4 py-5">
         <div
           className="flex h-8 w-8 items-center justify-center rounded-[8px] shrink-0"
-          style={{ background: 'linear-gradient(135deg, #A855F7, #6D28D9)' }}
+          style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-dark))' }}
         >
           <span className="text-sm font-bold text-white">I</span>
         </div>

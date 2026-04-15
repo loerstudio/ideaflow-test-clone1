@@ -28,19 +28,22 @@ export async function getActiveWorkspace(): Promise<Workspace | null> {
 export async function getWorkspaceMembers(workspaceId: string): Promise<AppUser[]> {
   const supabase = await createClient()
 
-  const { data: members } = await supabase
+  const { data: members, error: membersError } = await supabase
     .from('workspace_members')
     .select('client_id')
     .eq('workspace_id', workspaceId)
 
+  if (membersError) throw membersError
   if (!members || members.length === 0) return []
 
   const clientIds = members.map((m) => m.client_id)
 
-  const { data: users } = await supabase
+  const { data: users, error: usersError } = await supabase
     .from('users')
     .select('*')
     .in('id', clientIds)
+
+  if (usersError) throw usersError
 
   return (users ?? []) as AppUser[]
 }
@@ -52,19 +55,22 @@ export async function getClientWorkspace(): Promise<Workspace | null> {
   } = await supabase.auth.getUser()
   if (!user) return null
 
-  const { data: member } = await supabase
+  const { data: member, error: memberError } = await supabase
     .from('workspace_members')
     .select('workspace_id')
     .eq('client_id', user.id)
     .single()
 
+  if (memberError && memberError.code !== 'PGRST116') throw memberError
   if (!member) return null
 
-  const { data: workspace } = await supabase
+  const { data: workspace, error: wsError } = await supabase
     .from('workspaces')
     .select('*')
     .eq('id', member.workspace_id)
     .single()
+
+  if (wsError) throw wsError
 
   return (workspace ?? null) as Workspace | null
 }

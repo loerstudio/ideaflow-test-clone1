@@ -42,6 +42,8 @@ export async function switchWorkspace(id: string): Promise<void> {
 
 export async function assignClient(workspaceId: string, email: string): Promise<void> {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
 
   const { data: targetUser, error: userError } = await supabase
     .from('users')
@@ -66,6 +68,8 @@ export async function assignClient(workspaceId: string, email: string): Promise<
 
 export async function removeClient(workspaceId: string, clientId: string): Promise<void> {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
 
   const { error } = await supabase
     .from('workspace_members')
