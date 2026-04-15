@@ -39,3 +39,40 @@ export async function switchWorkspace(id: string): Promise<void> {
   cookieStore.set(KEY, id, COOKIE_OPTIONS)
   revalidatePath('/', 'layout')
 }
+
+export async function assignClient(workspaceId: string, email: string): Promise<void> {
+  const supabase = await createClient()
+
+  const { data: targetUser, error: userError } = await supabase
+    .from('users')
+    .select('id, role')
+    .eq('email', email.trim().toLowerCase())
+    .single()
+
+  if (userError || !targetUser) throw new Error('Nessun utente trovato con questa email')
+  if (targetUser.role !== 'client') throw new Error("L'utente non è registrato come cliente")
+
+  const { error } = await supabase
+    .from('workspace_members')
+    .insert({ workspace_id: workspaceId, client_id: targetUser.id })
+
+  if (error) {
+    if (error.code === '23505') throw new Error('Cliente già associato a questo workspace')
+    throw error
+  }
+
+  revalidatePath('/clients')
+}
+
+export async function removeClient(workspaceId: string, clientId: string): Promise<void> {
+  const supabase = await createClient()
+
+  const { error } = await supabase
+    .from('workspace_members')
+    .delete()
+    .eq('workspace_id', workspaceId)
+    .eq('client_id', clientId)
+
+  if (error) throw error
+  revalidatePath('/clients')
+}
