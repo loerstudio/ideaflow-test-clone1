@@ -53,3 +53,39 @@ export interface PostWithVersions extends Post {
   post_versions: PostVersion[]
   post_approvals: PostApproval[]
 }
+
+export type IdeaStatus = 'pending' | 'approved' | 'rejected'
+export type SlotStatus = 'proposed' | 'confirmed' | 'cancelled'
+
+export interface Message {
+  id: string
+  workspace_id: string
+  sender_id: string
+  content: string
+  read_at: string | null
+  created_at: string
+}
+
+export interface VideoIdea {
+  id: string
+  workspace_id: string
+  client_id: string
+  title: string
+  description: string
+  platform: Platform | null
+  status: IdeaStatus
+  freelancer_note: string | null
+  created_at: string
+}
+
+export interface AppointmentSlot {
+  id: string
+  workspace_id: string
+  proposed_by_id: string
+  datetime: string
+  duration_minutes: number
+  location: string | null
+  notes: string | null
+  status: SlotStatus
+  created_at: string
+}
