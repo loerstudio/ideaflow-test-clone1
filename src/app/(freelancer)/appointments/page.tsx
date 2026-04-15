@@ -9,6 +9,7 @@ export default async function AppointmentsPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  if (!user) return null
 
   const [workspaces, activeWorkspace] = await Promise.all([
     getWorkspaces(),
@@ -69,7 +70,7 @@ export default async function AppointmentsPage() {
         <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
           Slot ({slots.length})
         </h2>
-        <SlotList slots={slots} currentUserId={user!.id} isFreelancer={true} />
+        <SlotList slots={slots} currentUserId={user.id} isFreelancer={true} />
       </section>
     </div>
   )
