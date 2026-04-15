@@ -1,19 +1,18 @@
-// src/components/calendar/CalendarDay.tsx
 import Link from 'next/link'
 import type { PostWithVersions } from '@/lib/types'
 
-const STATUS_COLORS: Record<string, string> = {
-  draft: '#E0DDD7',
-  ready: '#F5E6D8',
-  published: '#C2703A',
-  rejected: '#FCA5A5',
+const STATUS_BG: Record<string, string> = {
+  draft:     'rgba(168,85,247,0.08)',
+  ready:     'rgba(168,85,247,0.18)',
+  published: 'linear-gradient(135deg, #A855F7, #6D28D9)',
+  rejected:  'rgba(239,68,68,0.15)',
 }
 
-const STATUS_TEXT: Record<string, string> = {
-  draft: '#6B6560',
-  ready: '#A85C2E',
+const STATUS_COLOR: Record<string, string> = {
+  draft:     '#6D6D8A',
+  ready:     '#A855F7',
   published: '#ffffff',
-  rejected: '#991b1b',
+  rejected:  '#F87171',
 }
 
 interface Props {
@@ -30,11 +29,13 @@ export default function CalendarDay({ day, isToday, posts }: Props) {
   return (
     <div className="min-h-[90px] bg-[var(--background)] p-1">
       <span
-        className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
-          isToday
-            ? 'bg-[var(--accent)] text-white'
-            : 'text-[var(--text-muted)]'
-        }`}
+        className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium`}
+        style={isToday ? {
+          background: 'linear-gradient(135deg, #A855F7, #6D28D9)',
+          color: 'white',
+        } : {
+          color: 'var(--text-muted)',
+        }}
       >
         {day}
       </span>
@@ -43,19 +44,17 @@ export default function CalendarDay({ day, isToday, posts }: Props) {
           <Link
             key={post.id}
             href={`/posts/${post.id}/edit`}
-            className="truncate rounded px-1 py-0.5 text-xs leading-tight"
+            className="truncate rounded px-1 py-0.5 text-xs leading-tight cursor-pointer"
             style={{
-              backgroundColor: STATUS_COLORS[post.status] ?? STATUS_COLORS.draft,
-              color: STATUS_TEXT[post.status] ?? STATUS_TEXT.draft,
+              background: STATUS_BG[post.status] ?? STATUS_BG.draft,
+              color: STATUS_COLOR[post.status] ?? STATUS_COLOR.draft,
             }}
           >
             {post.title}
           </Link>
         ))}
         {posts.length > 3 && (
-          <span className="text-xs text-[var(--text-muted)]">
-            +{posts.length - 3}
-          </span>
+          <span className="text-xs text-[var(--text-muted)]">+{posts.length - 3}</span>
         )}
       </div>
     </div>
