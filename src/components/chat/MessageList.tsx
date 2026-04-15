@@ -1,6 +1,7 @@
 // src/components/chat/MessageList.tsx
 'use client'
 
+import { useEffect, useRef } from 'react'
 import type { Message } from '@/lib/types'
 
 interface Props {
@@ -9,6 +10,14 @@ interface Props {
 }
 
 export default function MessageList({ messages, currentUserId }: Props) {
+  const bottomRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (typeof bottomRef.current?.scrollIntoView === 'function') {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [messages])
+
   if (messages.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-[var(--text-muted)]">
@@ -48,6 +57,7 @@ export default function MessageList({ messages, currentUserId }: Props) {
           </div>
         )
       })}
+      <div ref={bottomRef} />
     </div>
   )
 }

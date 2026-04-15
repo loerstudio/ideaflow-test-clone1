@@ -32,6 +32,7 @@ export default function MessageForm({ workspaceId }: Props) {
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder="Scrivi un messaggio..."
+        aria-label="Messaggio"
         className="flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-colors"
       />
       <button
