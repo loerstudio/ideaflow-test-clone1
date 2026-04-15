@@ -33,6 +33,10 @@ export async function proposeSlot(input: {
 
 export async function confirmSlot(slotId: string): Promise<void> {
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
 
   const { error } = await supabase
     .from('appointment_slots')
@@ -47,6 +51,10 @@ export async function confirmSlot(slotId: string): Promise<void> {
 
 export async function cancelSlot(slotId: string): Promise<void> {
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
 
   const { error } = await supabase
     .from('appointment_slots')
