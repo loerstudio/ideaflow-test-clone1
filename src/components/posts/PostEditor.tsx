@@ -97,14 +97,14 @@ export default function PostEditor({ workspaceId }: Props) {
     }
   }
 
+  const inputClass = "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-colors"
+  const labelClass = "text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]"
+
   return (
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6">
       {/* Titolo */}
       <div className="flex flex-col gap-1">
-        <label
-          htmlFor="title"
-          className="text-sm font-medium text-[var(--text-primary)]"
-        >
+        <label htmlFor="title" className={labelClass}>
           Titolo
         </label>
         <input
@@ -114,24 +114,21 @@ export default function PostEditor({ workspaceId }: Props) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Titolo del post"
-          className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+          className={inputClass}
         />
       </div>
 
       {/* Stato e data */}
       <div className="flex gap-4">
         <div className="flex flex-col gap-1">
-          <label
-            htmlFor="status"
-            className="text-sm font-medium text-[var(--text-primary)]"
-          >
+          <label htmlFor="status" className={labelClass}>
             Stato
           </label>
           <select
             id="status"
             value={status}
             onChange={(e) => setStatus(e.target.value as PostStatus)}
-            className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className={inputClass}
           >
             <option value="draft">Bozza</option>
             <option value="ready">Pronto</option>
@@ -139,10 +136,7 @@ export default function PostEditor({ workspaceId }: Props) {
         </div>
 
         <div className="flex flex-1 flex-col gap-1">
-          <label
-            htmlFor="scheduled_at"
-            className="text-sm font-medium text-[var(--text-primary)]"
-          >
+          <label htmlFor="scheduled_at" className={labelClass}>
             Data pianificata
           </label>
           <input
@@ -150,14 +144,14 @@ export default function PostEditor({ workspaceId }: Props) {
             type="datetime-local"
             value={scheduledAt}
             onChange={(e) => setScheduledAt(e.target.value)}
-            className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className={inputClass}
           />
         </div>
       </div>
 
       {/* Selezione piattaforme */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-[var(--text-primary)]">
+        <span className={labelClass}>
           Piattaforme
         </span>
         <PlatformTabs selected={selectedPlatforms} onToggle={handleTogglePlatform} />
@@ -173,11 +167,12 @@ export default function PostEditor({ workspaceId }: Props) {
                 key={p}
                 type="button"
                 onClick={() => setActivePlatform(p)}
-                className={`rounded-[8px] px-3 py-1 text-sm capitalize transition-colors ${
+                className={`rounded-[8px] px-3 py-1 text-sm capitalize transition-colors cursor-pointer ${
                   p === activePlatform
-                    ? 'bg-[var(--accent)] text-white'
-                    : 'text-[var(--text-muted)] hover:bg-[var(--background)]'
+                    ? 'text-white'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)]'
                 }`}
+                style={p === activePlatform ? { background: 'linear-gradient(135deg, #A855F7, #6D28D9)' } : {}}
               >
                 {p}
               </button>
@@ -186,7 +181,7 @@ export default function PostEditor({ workspaceId }: Props) {
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[var(--text-muted)] uppercase">
+              <label className={labelClass}>
                 Caption
               </label>
               <textarea
@@ -194,11 +189,11 @@ export default function PostEditor({ workspaceId }: Props) {
                 onChange={(e) => updateCaption(e.target.value)}
                 rows={4}
                 placeholder={`Testo per ${activePlatform}...`}
-                className="rounded-[8px] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className={inputClass}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium text-[var(--text-muted)] uppercase">
+              <label className={labelClass}>
                 Hashtag (separati da spazio o virgola)
               </label>
               <input
@@ -206,7 +201,7 @@ export default function PostEditor({ workspaceId }: Props) {
                 value={versions[activePlatform].hashtags}
                 onChange={(e) => updateHashtags(e.target.value)}
                 placeholder="#marketing #social"
-                className="rounded-[8px] border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                className={inputClass}
               />
             </div>
           </div>
@@ -214,7 +209,7 @@ export default function PostEditor({ workspaceId }: Props) {
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-400">
           {error}
         </p>
       )}
@@ -223,13 +218,17 @@ export default function PostEditor({ workspaceId }: Props) {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-[9999px] bg-[var(--accent)] px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+          className="cursor-pointer rounded-[9999px] px-6 py-2 text-sm font-semibold text-white transition-all disabled:opacity-50"
+          style={{
+            background: 'linear-gradient(135deg, #A855F7, #6D28D9)',
+            boxShadow: loading ? 'none' : '0 0 16px rgba(168,85,247,0.25)',
+          }}
         >
           {loading ? 'Salvataggio...' : 'Salva post'}
         </button>
         <a
           href="/calendar"
-          className="rounded-[9999px] border border-[var(--border)] px-6 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)]"
+          className="cursor-pointer rounded-[9999px] border border-[var(--border)] px-6 py-2 text-sm font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
         >
           Annulla
         </a>

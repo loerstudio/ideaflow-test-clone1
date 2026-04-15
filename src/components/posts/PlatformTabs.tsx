@@ -1,4 +1,3 @@
-// src/components/posts/PlatformTabs.tsx
 'use client'
 
 import type { Platform } from '@/lib/types'
@@ -27,11 +26,17 @@ export default function PlatformTabs({ selected, onToggle }: Props) {
             type="button"
             aria-pressed={isSelected}
             onClick={() => onToggle(id)}
-            className={`rounded-[9999px] border px-3 py-1 text-sm font-medium transition-colors ${
-              isSelected
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
-            }`}
+            className="cursor-pointer rounded-[9999px] border px-3 py-1 text-sm font-medium transition-all"
+            style={isSelected ? {
+              background: 'linear-gradient(135deg, #A855F7, #6D28D9)',
+              borderColor: 'transparent',
+              color: 'white',
+              boxShadow: '0 0 12px rgba(168,85,247,0.3)',
+            } : {
+              background: 'var(--surface-2)',
+              borderColor: 'var(--border)',
+              color: 'var(--text-muted)',
+            }}
           >
             {label}
           </button>
