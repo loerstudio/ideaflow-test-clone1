@@ -35,11 +35,15 @@ function formatDatetime(dt: string): string {
 
 export default function SlotList({ slots, currentUserId, isFreelancer }: Props) {
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   async function handleConfirm(id: string) {
     setLoadingId(id)
+    setError(null)
     try {
       await confirmSlot(id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nella conferma')
     } finally {
       setLoadingId(null)
     }
@@ -47,8 +51,11 @@ export default function SlotList({ slots, currentUserId, isFreelancer }: Props) 
 
   async function handleCancel(id: string) {
     setLoadingId(id)
+    setError(null)
     try {
       await cancelSlot(id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nella cancellazione')
     } finally {
       setLoadingId(null)
     }
@@ -63,7 +70,13 @@ export default function SlotList({ slots, currentUserId, isFreelancer }: Props) 
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <>
+      {error && (
+        <p role="alert" className="mb-3 text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      <ul className="flex flex-col gap-3">
       {slots.map((slot) => {
         const isOwn = slot.proposed_by_id === currentUserId
         const isConfirmed = slot.status === 'confirmed'
@@ -79,7 +92,7 @@ export default function SlotList({ slots, currentUserId, isFreelancer }: Props) 
             style={{
               borderColor: isConfirmed ? 'var(--accent)' : 'var(--border)',
               background: isConfirmed ? 'var(--accent-subtle)' : 'var(--surface)',
-              boxShadow: isConfirmed ? '0 0 0 1px rgba(168,85,247,0.15)' : 'none',
+              boxShadow: isConfirmed ? '0 0 0 1px var(--accent-glow)' : 'none',
             }}
           >
             <div className="flex items-start justify-between gap-2">
@@ -132,6 +145,7 @@ export default function SlotList({ slots, currentUserId, isFreelancer }: Props) 
           </li>
         )
       })}
-    </ul>
+      </ul>
+    </>
   )
 }
