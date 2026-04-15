@@ -1,6 +1,8 @@
 // src/app/(freelancer)/layout.tsx
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getWorkspaces } from '@/lib/workspace/queries'
+import { getTotalUnreadCount } from '@/lib/chat/queries'
 import Sidebar from '@/components/layout/Sidebar'
 import TopBar from '@/components/layout/TopBar'
 
@@ -10,7 +12,9 @@ export default async function FreelancerLayout({
   children: React.ReactNode
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const { data: profile } = await supabase
@@ -21,9 +25,18 @@ export default async function FreelancerLayout({
 
   if (profile?.role !== 'freelancer') redirect('/client/calendar')
 
+  const [workspaces, chatUnread] = await Promise.all([
+    getWorkspaces(),
+    getTotalUnreadCount(),
+  ])
+
   return (
     <div className="flex min-h-screen bg-[var(--background)]">
-      <Sidebar />
+      <Sidebar
+        chatUnread={chatUnread}
+        workspaceIds={workspaces.map((w) => w.id)}
+        currentUserId={user.id}
+      />
       <div className="flex flex-1 flex-col overflow-hidden">
         <TopBar />
         <main className="flex-1 overflow-y-auto p-8">{children}</main>

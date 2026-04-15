@@ -1,3 +1,4 @@
+// src/components/layout/Sidebar.tsx
 'use client'
 
 import Link from 'next/link'
@@ -12,6 +13,13 @@ import {
   LogOut,
 } from 'lucide-react'
 import { signOut } from '@/lib/auth/actions'
+import UnreadBadge from '@/components/chat/UnreadBadge'
+
+interface Props {
+  chatUnread?: number
+  workspaceIds?: string[]
+  currentUserId?: string
+}
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -19,13 +27,11 @@ const NAV_ITEMS = [
   { href: '/clients', label: 'Clienti', icon: Users },
 ]
 
-const COLLAB_ITEMS = [
-  { href: '/chat', label: 'Chat', icon: MessageSquare },
-  { href: '/ideas', label: 'Idee', icon: Lightbulb },
-  { href: '/appointments', label: 'Appuntamenti', icon: CalendarCheck },
-]
-
-export default function Sidebar() {
+export default function Sidebar({
+  chatUnread = 0,
+  workspaceIds = [],
+  currentUserId = '',
+}: Props) {
   const pathname = usePathname()
 
   const linkClass = (href: string) => {
@@ -61,16 +67,27 @@ export default function Sidebar() {
           </Link>
         ))}
 
-        {/* Separatore */}
         <div className="my-2 border-t border-[var(--border)]" />
 
-        {/* Collaborazione */}
-        {COLLAB_ITEMS.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className={linkClass(href)}>
-            <Icon size={16} />
-            {label}
-          </Link>
-        ))}
+        <Link href="/chat" className={linkClass('/chat')}>
+          <MessageSquare size={16} />
+          Chat
+          <UnreadBadge
+            initialCount={chatUnread}
+            workspaceIds={workspaceIds}
+            currentUserId={currentUserId}
+          />
+        </Link>
+
+        <Link href="/ideas" className={linkClass('/ideas')}>
+          <Lightbulb size={16} />
+          Idee
+        </Link>
+
+        <Link href="/appointments" className={linkClass('/appointments')}>
+          <CalendarCheck size={16} />
+          Appuntamenti
+        </Link>
       </nav>
 
       {/* Logout */}
