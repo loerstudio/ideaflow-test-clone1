@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getWorkspaces } from '@/lib/workspace/queries'
 import { getTotalUnreadCount } from '@/lib/chat/queries'
+import { getPendingCount as getIdeasPendingCount } from '@/lib/ideas/queries'
 import Sidebar from '@/components/layout/Sidebar'
 import TopBar from '@/components/layout/TopBar'
 
@@ -25,9 +26,10 @@ export default async function FreelancerLayout({
 
   if (profile?.role !== 'freelancer') redirect('/client/calendar')
 
-  const [workspaces, chatUnread] = await Promise.all([
+  const [workspaces, chatUnread, ideasPending] = await Promise.all([
     getWorkspaces(),
     getTotalUnreadCount(),
+    getIdeasPendingCount(),
   ])
 
   return (
@@ -36,6 +38,7 @@ export default async function FreelancerLayout({
         chatUnread={chatUnread}
         workspaceIds={workspaces.map((w) => w.id)}
         currentUserId={user.id}
+        ideasPending={ideasPending}
       />
       <div className="flex flex-1 flex-col overflow-hidden">
         <TopBar />

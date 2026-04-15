@@ -19,6 +19,7 @@ interface Props {
   chatUnread?: number
   workspaceIds?: string[]
   currentUserId?: string
+  ideasPending?: number
 }
 
 const NAV_ITEMS = [
@@ -27,10 +28,20 @@ const NAV_ITEMS = [
   { href: '/clients', label: 'Clienti', icon: Users },
 ]
 
+function StaticBadge({ count }: { count: number }) {
+  if (count === 0) return null
+  return (
+    <span className="ml-auto min-w-[18px] rounded-[9999px] bg-[var(--accent)] px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
 export default function Sidebar({
   chatUnread = 0,
   workspaceIds = [],
   currentUserId = '',
+  ideasPending = 0,
 }: Props) {
   const pathname = usePathname()
 
@@ -45,7 +56,6 @@ export default function Sidebar({
 
   return (
     <aside className="flex w-56 flex-col border-r border-[var(--border)] bg-[var(--surface)]">
-      {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-5">
         <div
           className="flex h-8 w-8 items-center justify-center rounded-[8px] shrink-0"
@@ -58,7 +68,6 @@ export default function Sidebar({
         </span>
       </div>
 
-      {/* Nav principale */}
       <nav className="flex-1 px-2 flex flex-col gap-0.5">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} className={linkClass(href)}>
@@ -82,6 +91,7 @@ export default function Sidebar({
         <Link href="/ideas" className={linkClass('/ideas')}>
           <Lightbulb size={16} />
           Idee
+          <StaticBadge count={ideasPending} />
         </Link>
 
         <Link href="/appointments" className={linkClass('/appointments')}>
@@ -90,7 +100,6 @@ export default function Sidebar({
         </Link>
       </nav>
 
-      {/* Logout */}
       <div className="p-2">
         <form action={signOut}>
           <button
