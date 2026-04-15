@@ -2,7 +2,15 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Calendar, Users, LogOut } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Calendar,
+  Users,
+  MessageSquare,
+  Lightbulb,
+  CalendarCheck,
+  LogOut,
+} from 'lucide-react'
 import { signOut } from '@/lib/auth/actions'
 
 const NAV_ITEMS = [
@@ -11,8 +19,23 @@ const NAV_ITEMS = [
   { href: '/clients', label: 'Clienti', icon: Users },
 ]
 
+const COLLAB_ITEMS = [
+  { href: '/chat', label: 'Chat', icon: MessageSquare },
+  { href: '/ideas', label: 'Idee', icon: Lightbulb },
+  { href: '/appointments', label: 'Appuntamenti', icon: CalendarCheck },
+]
+
 export default function Sidebar() {
   const pathname = usePathname()
+
+  const linkClass = (href: string) => {
+    const isActive = pathname === href || pathname.startsWith(href + '/')
+    return `flex items-center gap-3 rounded-[8px] px-3 py-2 text-sm transition-colors cursor-pointer ${
+      isActive
+        ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-l-2 border-[var(--accent)]'
+        : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]'
+    }`
+  }
 
   return (
     <aside className="flex w-56 flex-col border-r border-[var(--border)] bg-[var(--surface)]">
@@ -29,25 +52,25 @@ export default function Sidebar() {
         </span>
       </div>
 
-      {/* Nav */}
+      {/* Nav principale */}
       <nav className="flex-1 px-2 flex flex-col gap-0.5">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const isActive = pathname === href || pathname.startsWith(href + '/')
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 rounded-[8px] px-3 py-2 text-sm transition-colors cursor-pointer ${
-                isActive
-                  ? 'bg-[var(--accent-subtle)] text-[var(--accent)] border-l-2 border-[var(--accent)]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <Icon size={16} />
-              {label}
-            </Link>
-          )
-        })}
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} className={linkClass(href)}>
+            <Icon size={16} />
+            {label}
+          </Link>
+        ))}
+
+        {/* Separatore */}
+        <div className="my-2 border-t border-[var(--border)]" />
+
+        {/* Collaborazione */}
+        {COLLAB_ITEMS.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} className={linkClass(href)}>
+            <Icon size={16} />
+            {label}
+          </Link>
+        ))}
       </nav>
 
       {/* Logout */}
