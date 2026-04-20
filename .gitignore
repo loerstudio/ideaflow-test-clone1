@@ -45,3 +45,8 @@ next-env.d.ts
 # obsidian vault (user-local config)
 docs/vault/.obsidian/
 docs/vault/**/.trash/
+
+# claude code locals (skill cache, worktrees, lockfile)
+.claude/
+.agents/
+skills-lock.json
