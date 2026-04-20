@@ -1,0 +1,12 @@
+{
+  "userIgnoreFilters": [
+    "_Archive/",
+    "Templates/"
+  ],
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "shortest",
+  "useMarkdownLinks": false,
+  "attachmentFolderPath": "Attachments",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "Sessions"
+}

@@ -1,5 +1,8 @@
 ---
+type: feature
+status: active
 tags: [feature, workflow, approval, client]
+created: 2026-04-20
 ---
 
 # Post approval

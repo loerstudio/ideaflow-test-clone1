@@ -83,6 +83,29 @@ npx vitest
 npm run lint
 ```
 
+## Health check inizio sessione
+
+```bash
+cd /Users/trilligianni/ideaflow
+git status                     # tree clean atteso
+git log --oneline -5
+npx tsc --noEmit 2>&1 | grep -v "test/" | grep -v "Cannot find name" | head -5
+npx vitest run | tail -3
+```
+
+Se test rotti / typecheck rosso → fix prima di nuovo lavoro.
+
+### CLI tools check
+
+```bash
+which ffmpeg && ffmpeg -version | head -1    # 8.1
+which exiftool && exiftool -ver              # 13.55
+which supabase && supabase --version         # 2.90
+node --version                               # v20+
+```
+
+Se mancano: `brew install ffmpeg exiftool supabase/tap/supabase`.
+
 ## Troubleshooting MCP
 
 - Se `/mcp` non mostra supabase: riavvia Claude Code (legge `.mcp.json` a startup)

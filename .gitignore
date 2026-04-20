@@ -42,8 +42,18 @@ yarn-error.log*
 next-env.d.ts
 .superpowers/
 
-# obsidian vault (user-local config)
-docs/vault/.obsidian/
+# obsidian vault — share base config, ignore user-local state
+docs/vault/.obsidian/*
+!docs/vault/.obsidian/app.json
+!docs/vault/.obsidian/core-plugins.json
+!docs/vault/.obsidian/appearance.json
+!docs/vault/.obsidian/graph.json
+!docs/vault/.obsidian/community-plugins.json
+!docs/vault/.obsidian/hotkeys.json
+!docs/vault/.obsidian/templates/
+!docs/vault/.obsidian/plugins/
+docs/vault/.obsidian/plugins/*/data.json
+docs/vault/.obsidian/workspace.json
 docs/vault/**/.trash/
 
 # claude code locals (skill cache, worktrees, lockfile)

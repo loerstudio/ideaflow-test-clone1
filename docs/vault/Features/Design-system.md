@@ -1,6 +1,9 @@
 ---
+type: feature
+status: active
 tags: [feature, design, ui, css]
 aliases: [Design system, Palette]
+created: 2026-04-20
 ---
 
 # Design system

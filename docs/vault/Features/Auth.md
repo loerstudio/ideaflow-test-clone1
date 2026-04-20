@@ -1,5 +1,8 @@
 ---
+type: feature
+status: active
 tags: [feature, auth, supabase]
+created: 2026-04-20
 ---
 
 # Auth

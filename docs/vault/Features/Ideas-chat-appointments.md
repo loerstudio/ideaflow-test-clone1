@@ -1,5 +1,8 @@
 ---
+type: feature
+status: active
 tags: [feature, collab, chat, ideas, appointments]
+created: 2026-04-20
 ---
 
 # Idee · Chat · Appuntamenti

@@ -1,6 +1,9 @@
 ---
+type: feature
+status: active
 tags: [feature, media, ffmpeg, exiftool, pipeline]
 aliases: [Media pipeline, Upload pipeline]
+created: 2026-04-20
 ---
 
 # Media pipeline
