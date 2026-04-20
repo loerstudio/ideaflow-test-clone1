@@ -43,6 +43,9 @@ Knowledge base del progetto. Apri questa cartella (`docs/vault/`) come **vault O
 - [[Operations/Deploy]] — checklist deploy Vercel
 - [[Operations/Troubleshooting]] — problemi comuni
 
+### Sessioni di lavoro (log cronologico)
+- [[Sessions/2026-04-20-sprint]] — sprint mega: media pipeline, approval, notifiche, design refresh, vault setup
+
 ### Piani & spec storici
 - `../superpowers/plans/` — piani implementativi (auth, freelancer core, redesign, collab)
 - `../superpowers/specs/` — spec design originali
