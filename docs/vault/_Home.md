@@ -14,6 +14,14 @@ Knowledge base del progetto. Apri questa cartella (`docs/vault/`) come **vault O
 
 ---
 
+## 🚀 Per riprendere
+
+→ **[[_Resume]]** — apri SEMPRE per primo: briefing rapido + copy-paste prompt per Claude
+→ **[[Roadmap]]** — TODO prioritizzati con tempi
+→ **[[Snapshots/2026-04-20-db-state]]** — stato DB ultimo snapshot
+
+---
+
 ## 🧭 Navigazione rapida
 
 ### Architettura

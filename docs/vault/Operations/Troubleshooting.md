@@ -44,7 +44,20 @@ tags: [operations, troubleshooting, bugs]
 
 ### Upload fallisce con 413 / body too large
 - Causa: Vercel Function limiti body (4.5MB Hobby, 100MB Pro)
-- Fix production: signed upload URL pattern (TODO)
+- Fix production: signed upload URL pattern (TODO Roadmap item 12)
+
+### "Body multipart non valido" 400
+- Causa storica: proxy.ts intercettava POST API e corrompeva body stream
+- Fix: matcher proxy esclude `api/*` ([[Decisions/2026-04-20-proxy-skip-server-actions]])
+
+### "[storage_main] The object exceeded the maximum allowed size"
+- Causa: **global project storage limit** Supabase (default 50MB free) prevale sul `file_size_limit` del bucket
+- Fix utente: Dashboard Supabase → Settings → Storage → alza a 500MB
+- Fix code: compress threshold abbassato a 30MB così video > 30MB vengono ricompressi prima dell'upload
+
+### "Estensione non valida: compressed.mp4"
+- Causa: passavo `"compressed.mp4"` come `ext` a `buildTempPath`, regex rifiutava il `.`
+- Fix: nuovo helper `buildIntermediateTempPath(mediaId, suffix, ext)` con validazione separata
 
 ### ffmpeg/exiftool non trovati
 - `brew install ffmpeg exiftool`
