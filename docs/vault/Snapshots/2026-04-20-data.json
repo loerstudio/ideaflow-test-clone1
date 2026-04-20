@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "snapshot_at": "2026-04-20T21:28:30.976338+00:00",
+    "project_ref": "omopmpyqgnfhjrggxsgg",
+    "format": "Postgres rows as JSON, generated via MCP execute_sql json_build_object",
+    "restore_note": "Per restore: convertire ciascuna tabella in INSERT statements. Schema vive in supabase/migrations/001-010. Dati legati a uuid utenti specifici (auth.users non incluso qui — backup separato necessario per recovery completo)."
+  },
+  "tables": {
+    "users": [
+      {
+        "id": "c1d8e7be-88ce-4154-9019-1204f3ffa2df",
+        "email": "trilligianni1234@gmail.com",
+        "role": "freelancer",
+        "created_at": "2026-04-14T15:48:09.523346+00:00"
+      },
+      {
+        "id": "0d0908c9-a68c-499e-ae5b-c7ec36fbe14d",
+        "email": "trilligianni1234+cliente1@gmail.com",
+        "role": "client",
+        "created_at": "2026-04-20T16:14:51.040608+00:00"
+      },
+      {
+        "id": "8c053154-d0ca-46a2-becd-7af600b12fc2",
+        "email": "trilligianni1234cliente2@gmail.com",
+        "role": "client",
+        "created_at": "2026-04-20T16:32:01.25553+00:00"
+      }
+    ],
+    "workspaces": [
+      {
+        "id": "b611a38a-e329-4ece-ae3f-412a2be0bb46",
+        "name": "palestra demo",
+        "freelancer_id": "c1d8e7be-88ce-4154-9019-1204f3ffa2df",
+        "created_at": "2026-04-20T15:48:30.868316+00:00"
+      },
+      {
+        "id": "b6415eeb-c1d0-4538-b07d-c267563ec01c",
+        "name": "palestra_demo2",
+        "freelancer_id": "c1d8e7be-88ce-4154-9019-1204f3ffa2df",
+        "created_at": "2026-04-20T16:32:43.233375+00:00"
+      }
+    ],
+    "workspace_members": [
+      {
+        "workspace_id": "b611a38a-e329-4ece-ae3f-412a2be0bb46",
+        "client_id": "0d0908c9-a68c-499e-ae5b-c7ec36fbe14d",
+        "joined_at": "2026-04-20T16:20:46.452641+00:00"
+      },
+      {
+        "workspace_id": "b6415eeb-c1d0-4538-b07d-c267563ec01c",
+        "client_id": "8c053154-d0ca-46a2-becd-7af600b12fc2",
+        "joined_at": "2026-04-20T16:32:49.322997+00:00"
+      }
+    ],
+    "posts": [
+      {
+        "id": "9e4cb4fc-a67f-4c25-983d-8a5b8ef91ba4",
+        "workspace_id": "b6415eeb-c1d0-4538-b07d-c267563ec01c",
+        "title": "allenamento2",
+        "status": "draft",
+        "scheduled_at": "2026-04-29T20:50:00+00:00",
+        "created_at": "2026-04-20T16:34:10.879081+00:00",
+        "updated_at": "2026-04-20T16:34:10.879081+00:00",
+        "submitted_at": null,
+        "approved_at": null,
+        "published_at": null,
+        "publish_error": null
+      }
+    ],
+    "post_versions": [
+      {
+        "id": "2d4a9eed-d263-491a-b463-a4b8f7150fe8",
+        "post_id": "9e4cb4fc-a67f-4c25-983d-8a5b8ef91ba4",
+        "platform": "instagram",
+        "caption": "tutto tuo",
+        "media_urls": [],
+        "hashtags": [],
+        "updated_at": "2026-04-20T16:34:11.055945+00:00"
+      }
+    ],
+    "post_approvals": [],
+    "post_version_media": [],
+    "media_assets": [],
+    "media_processing_jobs": [],
+    "messages": [
+      {
+        "id": "6be8ac8c-b724-40d4-b96a-b3e48fbedcf7",
+        "workspace_id": "b6415eeb-c1d0-4538-b07d-c267563ec01c",
+        "sender_id": "8c053154-d0ca-46a2-becd-7af600b12fc2",
+        "content": "ciao capo, che si racconta",
+        "read_at": "2026-04-20T16:36:32.334+00:00",
+        "created_at": "2026-04-20T16:35:39.537812+00:00"
+      }
+    ],
+    "video_ideas": [],
+    "appointment_slots": [],
+    "notifications": []
+  }
+}
