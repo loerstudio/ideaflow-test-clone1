@@ -18,3 +18,4 @@ Scelte tecniche documentate. Ogni nota spiega contesto, opzioni considerate, sce
 - [[2026-04-20-design-vibe-premium]] — vibe A premium/editorial con palette preservata
 - [[2026-04-20-client-picker-vs-invitations]] — lista client visibile vs flusso invito con token
 - [[2026-04-20-proxy-skip-server-actions]] — proxy skip POST con next-action header
+- [[2026-04-20-free-tier-storage-strategy]] — compressione adattiva per Supabase free tier 50 MB cap

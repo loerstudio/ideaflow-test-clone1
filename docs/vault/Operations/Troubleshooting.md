@@ -51,9 +51,18 @@ tags: [operations, troubleshooting, bugs]
 - Fix: matcher proxy esclude `api/*` ([[Decisions/2026-04-20-proxy-skip-server-actions]])
 
 ### "[storage_main] The object exceeded the maximum allowed size"
-- Causa: **global project storage limit** Supabase (default 50MB free) prevale sul `file_size_limit` del bucket
-- Fix utente: Dashboard Supabase → Settings → Storage → alza a 500MB
-- Fix code: compress threshold abbassato a 30MB così video > 30MB vengono ricompressi prima dell'upload
+- Causa: **global project storage limit** Supabase (50MB hard cap free tier, NON modificabile senza upgrade Pro 25€/mese)
+- Fix definitivo (free tier permanente): pipeline ricomprime video sempre con strategia adattiva 1080p→720p→480p, target output ≤45MB
+- Validators client: video max 200MB pre-compress, immagini max 30MB
+- Vedi [[Decisions/2026-04-20-free-tier-storage-strategy]]
+
+### "[compress] Video troppo grande anche dopo compressione 480p CRF32"
+- Causa: video sorgente troppo lungo o ad altissima complessità → anche 480p CRF32 non basta
+- Soluzione utente: ridurre durata video o pre-comprimere con tool desktop (HandBrake)
+
+### "[size_check] File X MB supera il limite 45 MB Supabase Storage free tier"
+- Causa: Safety check post-pipeline. Compress non ha portato sotto target.
+- Stessa soluzione di sopra
 
 ### "Estensione non valida: compressed.mp4"
 - Causa: passavo `"compressed.mp4"` come `ext` a `buildTempPath`, regex rifiutava il `.`

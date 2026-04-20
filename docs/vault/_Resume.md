@@ -112,11 +112,14 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<tua-anon-key>
 
 ## Azione TUA pendente
 
-🔴 **Alza global file size limit Supabase Storage**:
-```
-https://supabase.com/dashboard/project/omopmpyqgnfhjrggxsgg/settings/storage
-```
-Cerca "Storage upload limit" → 500 MB. Senza questo, video > 50 MB non si caricano.
+✅ Nessuna. Free tier confermato (no upgrade 25€/mese), pipeline ricomprime SEMPRE i video con strategia adattiva (1080p→720p→480p) garantendo output < 45 MB sotto cap Supabase 50 MB.
+
+Vedi [[Decisions/2026-04-20-free-tier-storage-strategy]] per dettagli.
+
+Limiti pratici da tenere a mente:
+- Immagini ≤ 30 MB
+- Video ≤ 200 MB pre-compress
+- Output finale ≤ 45 MB garantito (errore chiaro se non possibile)
 
 ---
 

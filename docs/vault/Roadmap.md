@@ -11,15 +11,17 @@ TODO prioritizzati per le prossime sessioni. Ogni item ha priorità (🔴 alta, 
 
 ## 🔴 Alta priorità (sblocca uso reale)
 
-### 1. Verifica upload media end-to-end
+### 1. Verifica upload media end-to-end (free tier strategy)
 **Tempo**: 5 min
-**Dipendenze**: utente alza global storage limit Supabase
+**Dipendenze**: nessuna (free tier permanente confermato)
 
-- [ ] User: alzare limit Supabase ([[_Resume]] sezione "Azione TUA pendente")
-- [ ] Test upload immagine piccola (< 5MB) su `/posts/new`
-- [ ] Test upload video < 30MB (no compress)
-- [ ] Test upload video 50-100MB (compress trigger)
+- [ ] Test upload immagine < 5MB su `/posts/new`
+- [ ] Test upload immagine 25MB (compress trigger)
+- [ ] Test upload video 30MB (compress 1 pass 1080p)
+- [ ] Test upload video 80-150MB (compress retry 720p o 480p)
+- [ ] Test upload video > 200MB → deve bloccare client-side
 - [ ] Verifica thumbnail rendering nel post editor + post detail
+- [ ] Vedi [[Decisions/2026-04-20-free-tier-storage-strategy]]
 
 ### 2. Toast su tutte le Server Actions
 **Tempo**: 30 min

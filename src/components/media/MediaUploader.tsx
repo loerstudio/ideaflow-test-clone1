@@ -137,7 +137,10 @@ export default function MediaUploader({ workspaceId, onUploaded, onError }: Prop
             <Upload size={20} className="text-[var(--text-muted)]" />
             <p className="text-[var(--text-primary)]">Trascina o clicca per caricare</p>
             <p className="text-xs text-[var(--text-muted)]">
-              Immagini ≤ 50 MB · Video ≤ 500 MB · Reels ≤ 90s
+              Immagini ≤ 30 MB · Video ≤ 200 MB · Reels ≤ 90s
+            </p>
+            <p className="text-[10px] text-[var(--text-muted)]">
+              Video automaticamente compressi (target ≤ 45 MB)
             </p>
           </>
         )}

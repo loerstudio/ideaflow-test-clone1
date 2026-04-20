@@ -27,7 +27,9 @@ import {
   probeMedia,
   stripExif,
   compressVideoIfNeeded,
+  compressImageIfNeeded,
   generateThumbnail,
+  TARGET_MAX_BYTES,
 } from './pipeline'
 
 export interface UploadResult {
@@ -112,7 +114,8 @@ export async function processAndUploadMedia(input: {
     const reelsWarn = reelsDurationWarning(probe.durationSeconds)
     if (reelsWarn) warnings.push(reelsWarn)
 
-    // 5. compress video
+    // 5. compress (video sempre, immagine solo se > target).
+    //    Su free tier Supabase Storage: cap 50 MB. Output garantito < 45 MB.
     if (kind === 'video') {
       const compressedTmp = buildIntermediateTempPath(mediaId, 'compressed', ext)
       cleanup.push(compressedTmp)
@@ -120,10 +123,37 @@ export async function processAndUploadMedia(input: {
         const result = await compressVideoIfNeeded(mainTmp, compressedTmp)
         if (result.compressed) {
           mainTmp = result.finalPath
+          if (result.attempts > 1) {
+            warnings.push(`Video ricompresso in ${result.attempts} passaggi per stare sotto ${(TARGET_MAX_BYTES / 1024 / 1024).toFixed(0)} MB. Qualità potrebbe risultare ridotta.`)
+          }
         }
       } catch (err) {
-        warnings.push(`Compressione fallita: ${(err as Error).message}. Upload originale.`)
+        // Errore compress per video = blocco fatale (file resterà non uploadabile)
+        throw new MediaPipelineError('compress', (err as Error).message, err)
       }
+    } else if (kind === 'image') {
+      const compressedTmp = buildIntermediateTempPath(mediaId, 'compressed', ext)
+      cleanup.push(compressedTmp)
+      try {
+        const result = await compressImageIfNeeded(mainTmp, compressedTmp)
+        if (result.compressed) {
+          mainTmp = result.finalPath
+          warnings.push(`Immagine ricompressa per stare sotto ${(TARGET_MAX_BYTES / 1024 / 1024).toFixed(0)} MB.`)
+        }
+      } catch (err) {
+        warnings.push(`Compressione immagine fallita: ${(err as Error).message}. Upload originale.`)
+      }
+    }
+
+    // 5b. Safety check: anche dopo compress il file deve stare sotto target
+    const sizeAfterCompress = (await stat(mainTmp)).size
+    if (sizeAfterCompress > TARGET_MAX_BYTES) {
+      const sizeMb = (sizeAfterCompress / 1024 / 1024).toFixed(1)
+      const capMb  = (TARGET_MAX_BYTES / 1024 / 1024).toFixed(0)
+      throw new MediaPipelineError(
+        'size_check',
+        `File ${sizeMb} MB supera il limite ${capMb} MB di Supabase Storage free tier. Riduci dimensioni a monte.`,
+      )
     }
 
     // 6. thumbnail
