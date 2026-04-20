@@ -18,3 +18,7 @@ CLAUDE.md globale specifica "navigazione bottom-bar".
 - [ ] Sidebar nascosta su mobile
 - [ ] Active state con gradient + icon fill
 - [ ] Stesso comportamento per layout client
+
+## Collegati
+- [[Roadmap]]
+- [[Features/Design-system]]

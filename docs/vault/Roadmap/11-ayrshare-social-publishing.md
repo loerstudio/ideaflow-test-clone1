@@ -19,3 +19,7 @@ Originalmente nei prompt iniziali (Agente 4). Skippato perché MCP non installat
 - [ ] Action `publishPost(postId)` chiama API per ogni post_version
 - [ ] Status update: scheduled → published o failed
 - [ ] Cron per auto-pubblicazione quando `scheduled_at <= now()`
+
+## Collegati
+- [[Roadmap]]
+- [[Architecture/Workflow-states]]

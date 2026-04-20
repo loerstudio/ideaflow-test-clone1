@@ -18,3 +18,8 @@ Sostituisce `list_available_clients` (privacy issue: espone tutti i client a tut
 - [ ] RegisterForm: rileva `?invite=` → leggi invitation → auto-join workspace dopo signup
 - [ ] UI in `/clients`: "Invita cliente" + bottone "Copia link"
 - [ ] Cleanup: cron expire dopo 7 giorni
+
+## Collegati
+- [[Roadmap]]
+- [[Features/Auth]]
+- [[Architecture/RLS-policies]]

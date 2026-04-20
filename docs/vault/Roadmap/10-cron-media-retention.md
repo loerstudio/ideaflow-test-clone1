@@ -16,3 +16,8 @@ created: 2026-04-20
 - [ ] Storage cleanup: per ogni media con `deleted_at` > 30gg, rimuovi da bucket
 - [ ] Configurare in `vercel.ts` cron daily 3am
 - [ ] Test: `curl localhost:3000/api/cron/media-retention`
+
+## Collegati
+- [[Roadmap]]
+- [[Features/Media-pipeline]]
+- [[Decisions/2026-04-20-soft-delete-media]]

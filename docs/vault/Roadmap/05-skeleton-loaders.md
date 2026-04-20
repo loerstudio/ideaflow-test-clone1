@@ -18,3 +18,7 @@ Classe `.skeleton` già definita.
 - [ ] Lista clienti
 - [ ] Lista chat threads
 - [ ] Thumbnail caricamento (placeholder shimmer)
+
+## Collegati
+- [[Roadmap]]
+- [[Features/Design-system]]

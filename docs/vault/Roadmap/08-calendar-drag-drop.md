@@ -18,3 +18,6 @@ created: 2026-04-20
 - [ ] Day cells `useDroppable`
 - [ ] On drop → `updatePostScheduledAt(postId, newDate)` server action
 - [ ] Toast conferma + revalidate
+
+## Collegati
+- [[Roadmap]]

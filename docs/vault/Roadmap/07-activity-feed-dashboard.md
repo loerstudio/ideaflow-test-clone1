@@ -17,3 +17,7 @@ Sezione "Attività recente" con timeline ultimi 10 eventi:
 - messaggi
 
 **Query**: union su 4 tabelle ordinate per `created_at desc limit 10`.
+
+## Collegati
+- [[Roadmap]]
+- [[Architecture/Data-model]]

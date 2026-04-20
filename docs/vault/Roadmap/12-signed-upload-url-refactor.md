@@ -19,3 +19,8 @@ Necessario perché Vercel limita body request a 100MB.
 - [ ] Client: upload diretto a Storage (bypassa Vercel)
 - [ ] Action `notifyUploadComplete(mediaId)` → trigger pipeline async
 - [ ] Worker: usa `media_processing_jobs` queue + cron poll OR Supabase webhook
+
+## Collegati
+- [[Roadmap]]
+- [[Features/Media-pipeline]]
+- [[Operations/Deploy]]

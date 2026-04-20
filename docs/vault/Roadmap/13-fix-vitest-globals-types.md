@@ -18,3 +18,7 @@ In `tsconfig.json` aggiungere:
 ```
 
 Eliminerà i 67 errori "Cannot find name 'describe'".
+
+## Collegati
+- [[Roadmap]]
+- [[Operations/Testing]]

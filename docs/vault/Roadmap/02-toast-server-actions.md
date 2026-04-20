@@ -24,3 +24,6 @@ Sostituire alert/setError inline con `useToast()` per UX consistente.
 
 ## Riferimenti
 - `components/ui/Toast.tsx` (provider + `useToast()`)
+
+## Collegati
+- [[Roadmap]]
