@@ -47,10 +47,13 @@ export default function MediaUploader({ workspaceId, onUploaded, onError }: Prop
         const res = await fetch('/api/media/upload', { method: 'POST', body: fd })
         const json = (await res.json()) as
           | { asset: MediaAsset; warnings: string[] }
-          | { error: string; code?: string; step?: string }
+          | { error: string; detail?: string; code?: string; step?: string }
 
         if (!res.ok || !('asset' in json)) {
-          const msg = 'error' in json ? json.error : `HTTP ${res.status}`
+          const base = 'error' in json ? json.error : `HTTP ${res.status}`
+          const detail = 'detail' in json && json.detail ? ` — ${json.detail}` : ''
+          const step = 'step' in json && json.step ? ` [${json.step}]` : ''
+          const msg = `${base}${step}${detail}`
           setState({ kind: 'error', message: msg })
           onError?.(msg)
           return

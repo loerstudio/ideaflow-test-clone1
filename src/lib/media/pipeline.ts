@@ -13,8 +13,12 @@ const FFPROBE_TIMEOUT_MS = 30_000
 const FFMPEG_TIMEOUT_MS  = 5 * 60_000      // 5 min per compress
 const EXIFTOOL_TIMEOUT_MS = 30_000
 
-/** Bytes oltre cui ricomprimere video. < soglia → upload as-is. */
-export const VIDEO_COMPRESS_THRESHOLD_BYTES = 100 * 1024 * 1024
+/**
+ * Bytes oltre cui ricomprimere video. < soglia → upload as-is.
+ * Default 30 MB per stare sotto il **global project limit Supabase Storage**
+ * (50 MB free tier). Se hai alzato il limit project-side puoi salire a 100 MB.
+ */
+export const VIDEO_COMPRESS_THRESHOLD_BYTES = 30 * 1024 * 1024
 
 export interface ProbeResult {
   width: number | null

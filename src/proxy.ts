@@ -68,6 +68,11 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    // Escludi: static Next, assets, e TUTTE le route API.
+    // Le API hanno propria auth via createClient() server — non servono
+    // il cookie refresh del proxy. Cruciale: multipart body streaming
+    // (es. /api/media/upload) non deve passare dal proxy altrimenti
+    // request.formData() può fallire con "Body multipart non valido".
+    '/((?!_next/static|_next/image|favicon.ico|api|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

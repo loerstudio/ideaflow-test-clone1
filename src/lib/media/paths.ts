@@ -50,6 +50,14 @@ export function buildTempPath(mediaId: string, ext: string): string {
   return `/tmp/ideaflow-media-${mediaId}.${ext}`
 }
 
+/** Tmp path per file intermedio (es. video compresso) con suffisso identificativo. */
+export function buildIntermediateTempPath(mediaId: string, suffix: string, ext: string): string {
+  assertUuid(mediaId, 'mediaId')
+  if (!/^[a-z0-9_-]+$/i.test(suffix)) throw new Error(`Suffix non valido: ${suffix}`)
+  if (!/^[a-z0-9]+$/i.test(ext)) throw new Error(`Estensione non valida: ${ext}`)
+  return `/tmp/ideaflow-media-${mediaId}.${suffix}.${ext}`
+}
+
 export function buildTempThumbnailPath(mediaId: string): string {
   assertUuid(mediaId, 'mediaId')
   return `/tmp/ideaflow-media-${mediaId}_thumb.jpg`

@@ -12,6 +12,7 @@ import {
   buildStoragePath,
   buildThumbnailPath,
   buildTempPath,
+  buildIntermediateTempPath,
   buildTempThumbnailPath,
   extFromMime,
 } from './paths'
@@ -113,7 +114,7 @@ export async function processAndUploadMedia(input: {
 
     // 5. compress video
     if (kind === 'video') {
-      const compressedTmp = buildTempPath(mediaId, `compressed.${ext}`)
+      const compressedTmp = buildIntermediateTempPath(mediaId, 'compressed', ext)
       cleanup.push(compressedTmp)
       try {
         const result = await compressVideoIfNeeded(mainTmp, compressedTmp)
