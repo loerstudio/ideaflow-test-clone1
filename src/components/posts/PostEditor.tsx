@@ -3,9 +3,12 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Image as ImageIcon } from 'lucide-react'
 import { createPost, updatePost } from '@/lib/posts/actions'
 import PlatformTabs from './PlatformTabs'
-import type { Platform, PostStatus, PostWithVersions } from '@/lib/types'
+import MediaUploader from '@/components/media/MediaUploader'
+import MediaThumbnail from '@/components/media/MediaThumbnail'
+import type { MediaAsset, Platform, PostStatus, PostWithMedia, PostWithVersions } from '@/lib/types'
 
 interface PlatformVersion {
   caption: string
@@ -24,7 +27,29 @@ const INITIAL_VERSIONS: Record<Platform, PlatformVersion> = {
 
 interface Props {
   workspaceId: string
-  initialPost?: PostWithVersions
+  /** Se passato, il form lavora in modalità edit. Accetta sia PostWithVersions che PostWithMedia. */
+  initialPost?: PostWithVersions | PostWithMedia
+}
+
+/**
+ * Estrae i media iniziali (deduplicati) dal post in edit.
+ * Funziona sia con PostWithMedia (versioni con .media) che PostWithVersions (no media).
+ */
+function extractInitialMedia(post: PostWithVersions | PostWithMedia | undefined): MediaAsset[] {
+  if (!post) return []
+  type MaybeWithMedia = { post_versions: Array<{ media?: MediaAsset[] }> }
+  const cast = post as unknown as MaybeWithMedia
+  const seen = new Set<string>()
+  const out: MediaAsset[] = []
+  for (const v of cast.post_versions) {
+    for (const m of v.media ?? []) {
+      if (!seen.has(m.id)) {
+        seen.add(m.id)
+        out.push(m)
+      }
+    }
+  }
+  return out
 }
 
 export default function PostEditor({ workspaceId, initialPost }: Props) {
@@ -43,7 +68,7 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
             hashtags: v.hashtags.join(' '),
           },
         }),
-        { ...INITIAL_VERSIONS }
+        { ...INITIAL_VERSIONS },
       )
     : INITIAL_VERSIONS
 
@@ -52,13 +77,15 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
   const [scheduledAt, setScheduledAt] = useState(
     initialPost?.scheduled_at
       ? new Date(initialPost.scheduled_at).toISOString().slice(0, 16)
-      : ''
+      : '',
   )
   const [selectedPlatforms, setSelectedPlatforms] = useState<Platform[]>(initPlatforms)
   const [activePlatform, setActivePlatform] = useState<Platform | null>(initPlatforms[0] ?? null)
   const [versions, setVersions] = useState(initVersions)
+  const [media, setMedia] = useState<MediaAsset[]>(extractInitialMedia(initialPost))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [warnings, setWarnings] = useState<string[]>([])
 
   function handleTogglePlatform(platform: Platform) {
     setSelectedPlatforms((prev) => {
@@ -89,6 +116,15 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
     }))
   }
 
+  function addMedia(asset: MediaAsset, uploadWarnings: string[]) {
+    setMedia((curr) => (curr.find((m) => m.id === asset.id) ? curr : [...curr, asset]))
+    if (uploadWarnings.length > 0) setWarnings(uploadWarnings)
+  }
+
+  function removeMedia(id: string) {
+    setMedia((curr) => curr.filter((m) => m.id !== id))
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (selectedPlatforms.length === 0) {
@@ -107,6 +143,8 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
           .filter(Boolean),
       }))
 
+      const mediaIds = media.map((m) => m.id)
+
       if (initialPost) {
         await updatePost({
           postId: initialPost.id,
@@ -114,6 +152,7 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
           status,
           scheduled_at: scheduledAt || null,
           versions: versionPayload,
+          media_ids: mediaIds,
         })
       } else {
         await createPost({
@@ -122,6 +161,7 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
           scheduled_at: scheduledAt || null,
           workspace_id: workspaceId,
           versions: versionPayload,
+          media_ids: mediaIds,
         })
       }
       router.push('/calendar')
@@ -166,7 +206,9 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
             className={inputClass}
           >
             <option value="draft">Bozza</option>
-            <option value="ready">Pronto</option>
+            <option value="submitted">In review</option>
+            <option value="approved">Approvato</option>
+            <option value="scheduled">Programmato</option>
           </select>
         </div>
 
@@ -182,6 +224,38 @@ export default function PostEditor({ workspaceId, initialPost }: Props) {
             className={inputClass}
           />
         </div>
+      </div>
+
+      {/* Media — sempre visibile, drop zone + thumbnails */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <ImageIcon size={14} className="text-[var(--accent)]" />
+          <span className={labelClass}>
+            Media {media.length > 0 && <span className="ml-1 text-[var(--accent)]">· {media.length}</span>}
+          </span>
+        </div>
+
+        {media.length > 0 && (
+          <div className="flex flex-wrap gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)]/40 p-3">
+            {media.map((m) => (
+              <MediaThumbnail key={m.id} asset={m} onRemove={() => removeMedia(m.id)} size={96} />
+            ))}
+          </div>
+        )}
+
+        <MediaUploader
+          workspaceId={workspaceId}
+          onUploaded={(asset, w) => addMedia(asset, w)}
+          onError={(msg) => setWarnings((w) => [...w, msg])}
+        />
+
+        {warnings.length > 0 && (
+          <ul className="rounded-[8px] border border-amber-500/30 bg-amber-500/5 p-2 text-xs text-amber-300">
+            {warnings.map((w, i) => (
+              <li key={i}>{w}</li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Selezione piattaforme */}

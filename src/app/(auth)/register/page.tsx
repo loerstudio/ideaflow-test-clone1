@@ -1,12 +1,31 @@
 // src/app/(auth)/register/page.tsx
 import Link from 'next/link'
 import RegisterForm from '@/components/auth/RegisterForm'
+import type { Role } from '@/lib/types'
 
-export default function RegisterPage() {
+interface Props {
+  searchParams: Promise<{ role?: string; email?: string; lock?: string }>
+}
+
+export default async function RegisterPage({ searchParams }: Props) {
+  const params = await searchParams
+  const rawRole = params.role?.toLowerCase()
+  const initialRole: Role = rawRole === 'client' ? 'client' : 'freelancer'
+  // Nei query string il carattere '+' è interpretato come spazio.
+  // Per email tipo "user+alias@gmail.com" l'URL diventa "user alias@gmail.com".
+  // Riconverto gli spazi a '+' (le email reali non possono contenere spazi).
+  const rawEmail = typeof params.email === 'string' ? params.email : ''
+  const initialEmail = rawEmail.replace(/ /g, '+')
+  const lockRole = params.lock === '1' || params.lock === 'true'
+
   return (
     <>
       <h2 className="mb-6 text-lg font-semibold text-[var(--text-primary)]">Crea account</h2>
-      <RegisterForm />
+      <RegisterForm
+        initialRole={initialRole}
+        initialEmail={initialEmail}
+        lockRole={lockRole}
+      />
       <p className="mt-4 text-center text-sm text-[var(--text-muted)]">
         Hai già un account?{' '}
         <Link

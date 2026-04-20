@@ -42,6 +42,7 @@ export default async function FreelancerLayout({
         currentUserId={user.id}
         ideasPending={ideasPending}
         appointmentsPending={appointmentsPending}
+        role="freelancer"
       />
       <div className="flex flex-1 flex-col overflow-hidden">
         <TopBar />

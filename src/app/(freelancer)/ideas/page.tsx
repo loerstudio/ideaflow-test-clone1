@@ -16,7 +16,7 @@ export default async function IdeasPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="mb-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)] animate-mount">
+      <h1 className="mb-2 font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)] animate-mount">
         Idee
       </h1>
       <p className="mb-8 text-sm text-[var(--text-muted)] animate-mount" style={{ animationDelay: '40ms' }}>
@@ -37,7 +37,7 @@ export default async function IdeasPage() {
               <div className="flex flex-col gap-3">
                 {grouped[wsId].map((idea, ii) => (
                   <div key={idea.id} className="animate-mount" style={{ animationDelay: `${wi * 60 + ii * 40}ms` }}>
-                    <IdeaCard idea={idea} />
+                    <IdeaCard idea={idea} viewerRole="freelancer" canDelete />
                   </div>
                 ))}
               </div>

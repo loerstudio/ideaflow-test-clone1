@@ -8,9 +8,9 @@ describe('PostStatusBadge', () => {
     render(<PostStatusBadge status="draft" />)
     expect(screen.getByText('Bozza')).toBeDefined()
   })
-  it('mostra "Pronto" per ready', () => {
-    render(<PostStatusBadge status="ready" />)
-    expect(screen.getByText('Pronto')).toBeDefined()
+  it('mostra "In review" per submitted', () => {
+    render(<PostStatusBadge status="submitted" />)
+    expect(screen.getByText('In review')).toBeDefined()
   })
   it('mostra "Pubblicato" per published', () => {
     render(<PostStatusBadge status="published" />)

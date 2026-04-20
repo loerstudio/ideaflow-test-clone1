@@ -30,7 +30,7 @@ export default async function ChatThreadPage({ params }: Props) {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <div className="animate-mount">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+        <h1 className="font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)]">
           Chat — {workspace.name}
         </h1>
       </div>

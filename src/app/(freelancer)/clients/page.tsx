@@ -1,9 +1,10 @@
 // src/app/(freelancer)/clients/page.tsx
 import { Users } from 'lucide-react'
-import { getWorkspaces, getWorkspaceMembers } from '@/lib/workspace/queries'
+import { getWorkspaces, getWorkspaceMembers, getAvailableClients } from '@/lib/workspace/queries'
 import { switchWorkspace, removeClient } from '@/lib/workspace/actions'
 import WorkspaceForm from '@/components/workspace/WorkspaceForm'
 import AssignClientForm from '@/components/workspace/AssignClientForm'
+import ClientPicker from '@/components/workspace/ClientPicker'
 
 export default async function ClientsPage() {
   const workspaces = await getWorkspaces()
@@ -12,12 +13,13 @@ export default async function ClientsPage() {
     workspaces.map(async (ws) => ({
       ...ws,
       members: await getWorkspaceMembers(ws.id),
+      available: await getAvailableClients(ws.id),
     }))
   )
 
   return (
     <div className="max-w-2xl">
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-[var(--text-primary)] animate-mount">
+      <h1 className="mb-8 font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)] animate-mount">
         Clienti
       </h1>
 
@@ -74,8 +76,25 @@ export default async function ClientsPage() {
                   <p className="mb-3 text-xs text-[var(--text-muted)]">Nessun cliente assegnato</p>
                 )}
 
-                {/* Form associa */}
-                <AssignClientForm workspaceId={ws.id} />
+                {/* Picker: aggiungi da lista client registrati */}
+                {ws.available.length > 0 && (
+                  <div className="mb-3">
+                    <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                      Client registrati disponibili
+                    </p>
+                    <ClientPicker workspaceId={ws.id} clients={ws.available} />
+                  </div>
+                )}
+
+                {/* Fallback: associa per email manuale */}
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-[10px] uppercase tracking-wide text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                    Oppure associa tramite email
+                  </summary>
+                  <div className="mt-2">
+                    <AssignClientForm workspaceId={ws.id} />
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

@@ -32,7 +32,7 @@ export default async function AppointmentsPage() {
   return (
     <div className="max-w-2xl">
       <div className="animate-mount mb-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+        <h1 className="font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)]">
           Appuntamenti
         </h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">Workspace: {activeWorkspace.name}</p>

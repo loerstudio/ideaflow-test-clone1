@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { getPost } from '@/lib/posts/queries'
+import { getPostWithMedia } from '@/lib/posts/queries'
 import { getActiveWorkspace } from '@/lib/workspace/queries'
 import PostEditor from '@/components/posts/PostEditor'
 
@@ -9,7 +9,7 @@ interface Props {
 
 export default async function EditPostPage({ params }: Props) {
   const { id } = await params
-  const [post, workspace] = await Promise.all([getPost(id), getActiveWorkspace()])
+  const [post, workspace] = await Promise.all([getPostWithMedia(id), getActiveWorkspace()])
 
   if (!workspace) redirect('/clients')
   if (!post) notFound()
@@ -17,7 +17,7 @@ export default async function EditPostPage({ params }: Props) {
   return (
     <div>
       <div className="mb-8 animate-mount">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+        <h1 className="font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)]">
           Modifica post
         </h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">Workspace: {workspace.name}</p>

@@ -25,7 +25,7 @@ export default async function CalendarPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between animate-mount">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">Calendario</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)]">Calendario</h1>
         <Link href="/posts/new"
           className="flex cursor-pointer items-center gap-2 rounded-[9999px] px-4 py-1.5 text-sm font-semibold text-white transition-all"
           style={{ background: 'linear-gradient(135deg, #A855F7, #6D28D9)', boxShadow: '0 0 16px rgba(168,85,247,0.25)' }}>

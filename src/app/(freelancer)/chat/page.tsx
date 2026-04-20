@@ -11,7 +11,7 @@ export default async function ChatPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="mb-8 text-2xl font-semibold tracking-tight text-[var(--text-primary)] animate-mount">
+      <h1 className="mb-8 font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)] animate-mount">
         Chat
       </h1>
 

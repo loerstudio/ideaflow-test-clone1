@@ -21,6 +21,7 @@ interface Props {
   currentUserId?: string
   ideasPending?: number
   appointmentsPending?: number
+  role?: 'freelancer' | 'client'
 }
 
 const NAV_ITEMS = [
@@ -44,6 +45,7 @@ export default function Sidebar({
   currentUserId = '',
   ideasPending = 0,
   appointmentsPending = 0,
+  role = 'freelancer',
 }: Props) {
   const pathname = usePathname()
 
@@ -57,17 +59,34 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="flex w-56 flex-col border-r border-[var(--border)] bg-[var(--surface)]">
+    <aside className="flex w-56 flex-col border-r border-[var(--border)] bg-[var(--surface)]/80 backdrop-blur-xl">
       <div className="flex items-center gap-3 px-4 py-5">
         <div
-          className="flex h-8 w-8 items-center justify-center rounded-[8px] shrink-0"
-          style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-dark))' }}
+          className="flex h-9 w-9 items-center justify-center rounded-[10px] shrink-0 transition-transform hover:scale-105"
+          style={{
+            background: 'var(--gradient-accent)',
+            boxShadow: '0 0 16px rgba(168,85,247,0.35)',
+          }}
         >
           <span className="text-sm font-bold text-white">I</span>
         </div>
-        <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-          IdeaFlow
-        </span>
+        <div className="flex flex-col leading-tight">
+          <span className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)]">
+            IdeaFlow
+          </span>
+          <span
+            className="mt-0.5 inline-flex w-fit items-center rounded-[9999px] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+            style={{
+              background: role === 'freelancer'
+                ? 'var(--gradient-accent)'
+                : 'var(--accent-subtle)',
+              color: role === 'freelancer' ? '#fff' : 'var(--accent)',
+            }}
+            aria-label={role === 'freelancer' ? 'Ruolo: admin' : 'Ruolo: cliente'}
+          >
+            {role === 'freelancer' ? 'Admin' : 'Cliente'}
+          </span>
+        </div>
       </div>
 
       <nav className="flex-1 px-2 flex flex-col gap-0.5">

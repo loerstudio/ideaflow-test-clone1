@@ -45,13 +45,14 @@ export async function assignClient(workspaceId: string, email: string): Promise<
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Non autenticato')
 
-  const { data: targetUser, error: userError } = await supabase
-    .from('users')
-    .select('id, role')
-    .eq('email', email.trim().toLowerCase())
-    .single()
+  // Lookup via RPC SECURITY DEFINER (bypassa RLS users_own, espone solo id+role).
+  const { data: rpcRows, error: rpcError } = await supabase.rpc('find_user_by_email', {
+    p_email: email,
+  })
+  if (rpcError) throw rpcError
 
-  if (userError || !targetUser) throw new Error('Nessun utente trovato con questa email')
+  const targetUser = Array.isArray(rpcRows) ? rpcRows[0] : null
+  if (!targetUser) throw new Error('Nessun utente trovato con questa email')
   if (targetUser.role !== 'client') throw new Error("L'utente non è registrato come cliente")
 
   const { error } = await supabase
@@ -60,6 +61,23 @@ export async function assignClient(workspaceId: string, email: string): Promise<
 
   if (error) {
     if (error.code === '23505') throw new Error('Cliente già associato a questo workspace')
+    throw error
+  }
+
+  revalidatePath('/clients')
+}
+
+export async function addClientToWorkspace(workspaceId: string, clientId: string): Promise<void> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
+
+  const { error } = await supabase
+    .from('workspace_members')
+    .insert({ workspace_id: workspaceId, client_id: clientId })
+
+  if (error) {
+    if (error.code === '23505') throw new Error('Cliente già associato')
     throw error
   }
 

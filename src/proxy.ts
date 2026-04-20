@@ -1,10 +1,22 @@
-// src/middleware.ts
+// src/proxy.ts
+//
+// Next.js 16: `middleware.ts` rinominato `proxy.ts`. Stessa semantica.
+// Vedi: https://nextjs.org/docs/app/api-reference/file-conventions/proxy
+//
+// Responsabilità:
+//   1. Refresh sessione Supabase via cookie rotation
+//   2. Redirect per ruolo (freelancer / client / unauth)
+//
+// IMPORTANTE: Server Actions (POST con header `next-action`) gestiscono da sole
+// i propri redirect. Qui NON dobbiamo re-indirizzare sulle Action, altrimenti
+// il client riceve "An unexpected response was received from the server".
+
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getRedirectPath } from '@/lib/auth/redirect'
 import type { Role } from '@/lib/types'
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -26,8 +38,15 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // Refresh sessione — non rimuovere
+  // Refresh sessione (rotazione cookie). Va fatto anche per Server Actions.
   const { data: { user } } = await supabase.auth.getUser()
+
+  // Server Action: skip redirect logic. La Action gestisce da sola.
+  const isServerAction =
+    request.method === 'POST' && request.headers.has('next-action')
+  if (isServerAction) {
+    return supabaseResponse
+  }
 
   let role: Role | null = null
   if (user) {

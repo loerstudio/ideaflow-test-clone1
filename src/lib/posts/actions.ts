@@ -5,12 +5,43 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import type { Platform, PostStatus } from '@/lib/types'
 
+interface VersionInput {
+  platform: Platform
+  caption: string
+  hashtags: string[]
+}
+
+/**
+ * Per ogni post_version, inserisce in post_version_media la lista mediaIds
+ * (stesso ordinamento). Idempotente solo se le righe sono nuove (UNIQUE PK).
+ */
+async function attachMediaToVersions(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  versionRows: { id: string; platform: string }[],
+  mediaIds: string[],
+): Promise<void> {
+  if (mediaIds.length === 0 || versionRows.length === 0) return
+
+  const rows = versionRows.flatMap((v) =>
+    mediaIds.map((mediaId, idx) => ({
+      post_version_id: v.id,
+      media_id: mediaId,
+      sort_order: idx,
+    })),
+  )
+
+  const { error } = await supabase.from('post_version_media').insert(rows)
+  if (error) throw error
+}
+
 export async function createPost(input: {
   title: string
   status: PostStatus
   scheduled_at: string | null
   workspace_id: string
-  versions: { platform: Platform; caption: string; hashtags: string[] }[]
+  versions: VersionInput[]
+  /** Media a livello post: stesso ordine viene applicato a tutte le post_versions. */
+  media_ids?: string[]
 }): Promise<void> {
   const supabase = await createClient()
 
@@ -28,7 +59,7 @@ export async function createPost(input: {
   if (postError) throw postError
 
   if (input.versions.length > 0) {
-    const { error: versionsError } = await supabase
+    const { data: insertedVersions, error: versionsError } = await supabase
       .from('post_versions')
       .insert(
         input.versions.map((v) => ({
@@ -36,13 +67,17 @@ export async function createPost(input: {
           platform: v.platform,
           caption: v.caption,
           hashtags: v.hashtags,
-        }))
+        })),
       )
+      .select('id, platform')
     if (versionsError) throw versionsError
+
+    await attachMediaToVersions(supabase, insertedVersions ?? [], input.media_ids ?? [])
   }
 
   revalidatePath('/calendar')
   revalidatePath('/dashboard')
+  revalidatePath('/posts')
 }
 
 export async function updatePost(input: {
@@ -50,7 +85,8 @@ export async function updatePost(input: {
   title: string
   status: PostStatus
   scheduled_at: string | null
-  versions: { platform: Platform; caption: string; hashtags: string[] }[]
+  versions: VersionInput[]
+  media_ids?: string[]
 }): Promise<void> {
   const supabase = await createClient()
 
@@ -66,7 +102,7 @@ export async function updatePost(input: {
 
   if (postError) throw postError
 
-  // Delete existing versions and re-insert
+  // Drop versions: cascade pulisce post_version_media. Poi re-inserisce.
   const { error: deleteError } = await supabase
     .from('post_versions')
     .delete()
@@ -75,7 +111,7 @@ export async function updatePost(input: {
   if (deleteError) throw deleteError
 
   if (input.versions.length > 0) {
-    const { error: versionsError } = await supabase
+    const { data: insertedVersions, error: versionsError } = await supabase
       .from('post_versions')
       .insert(
         input.versions.map((v) => ({
@@ -83,18 +119,22 @@ export async function updatePost(input: {
           platform: v.platform,
           caption: v.caption,
           hashtags: v.hashtags,
-        }))
+        })),
       )
+      .select('id, platform')
     if (versionsError) throw versionsError
+
+    await attachMediaToVersions(supabase, insertedVersions ?? [], input.media_ids ?? [])
   }
 
   revalidatePath('/calendar')
   revalidatePath('/dashboard')
+  revalidatePath('/posts')
 }
 
 export async function updatePostStatus(
   postId: string,
-  status: PostStatus
+  status: PostStatus,
 ): Promise<void> {
   const supabase = await createClient()
   const { error } = await supabase

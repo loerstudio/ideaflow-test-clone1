@@ -3,6 +3,22 @@ import { createClient } from '@/lib/supabase/server'
 import { getActiveWorkspaceId } from './cookies'
 import type { Workspace, AppUser } from '@/lib/types'
 
+export interface AvailableClient {
+  id: string
+  email: string
+  created_at: string
+}
+
+/** Client registrati nel sistema NON ancora associati al workspace dato. */
+export async function getAvailableClients(workspaceId: string): Promise<AvailableClient[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('list_available_clients', {
+    p_workspace_id: workspaceId,
+  })
+  if (error) throw error
+  return (data ?? []) as AvailableClient[]
+}
+
 export async function getWorkspaces(): Promise<Workspace[]> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

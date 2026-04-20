@@ -9,7 +9,7 @@ export default async function NewPostPage() {
   return (
     <div>
       <div className="mb-8 animate-mount">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">Nuovo post</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tighter text-[var(--text-primary)]">Nuovo post</h1>
         <p className="mt-1 text-sm text-[var(--text-muted)]">Workspace: {workspace.name}</p>
       </div>
       <div className="animate-mount" style={{ animationDelay: '60ms' }}>

@@ -2,6 +2,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
 import AssignClientForm from '@/components/workspace/AssignClientForm'
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+}))
+
 vi.mock('@/lib/workspace/actions', () => ({
   assignClient: vi.fn(),
 }))

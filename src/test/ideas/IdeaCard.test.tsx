@@ -3,8 +3,13 @@ import { vi } from 'vitest'
 import IdeaCard from '@/components/ideas/IdeaCard'
 import type { VideoIdea } from '@/lib/types'
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+}))
+
 vi.mock('@/lib/ideas/actions', () => ({
   reviewIdea: vi.fn(),
+  deleteIdea: vi.fn(),
 }))
 
 import { reviewIdea } from '@/lib/ideas/actions'

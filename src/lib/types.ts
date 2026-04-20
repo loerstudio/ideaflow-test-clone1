@@ -1,9 +1,40 @@
 // src/lib/types.ts
+//
+// Domain types: hand-curated, stabili.
+// Per tipi raw delle tabelle Supabase usa `database.types.ts` (auto-generato).
+
+// ─── Enums dominio ───────────────────────────────────────────────────────────
 
 export type Role = 'freelancer' | 'client'
-export type PostStatus = 'draft' | 'ready' | 'published' | 'rejected'
+
+/**
+ * Workflow esteso post (migration 004).
+ * Lifecycle:
+ *   draft → submitted → (approved | changes_requested | rejected)
+ *   approved → scheduled → published
+ *   * → failed (errore pubblicazione)
+ */
+export type PostStatus =
+  | 'draft'
+  | 'submitted'
+  | 'changes_requested'
+  | 'approved'
+  | 'rejected'
+  | 'scheduled'
+  | 'published'
+  | 'failed'
+
 export type Platform = 'instagram' | 'linkedin' | 'facebook' | 'tiktok' | 'x'
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected'
+export type IdeaStatus = 'pending' | 'approved' | 'rejected'
+export type SlotStatus = 'proposed' | 'confirmed' | 'cancelled'
+
+export type MediaKind = 'image' | 'video'
+export type MediaProcessingStatus = 'pending' | 'processing' | 'ready' | 'failed'
+export type MediaJobType = 'compress' | 'thumbnail' | 'exif_strip' | 'probe'
+export type MediaJobStatus = 'pending' | 'running' | 'done' | 'failed'
+
+// ─── Entità ──────────────────────────────────────────────────────────────────
 
 export interface AppUser {
   id: string
@@ -25,6 +56,10 @@ export interface Post {
   title: string
   status: PostStatus
   scheduled_at: string | null
+  submitted_at: string | null
+  approved_at: string | null
+  published_at: string | null
+  publish_error: string | null
   created_at: string
   updated_at: string
 }
@@ -34,6 +69,7 @@ export interface PostVersion {
   post_id: string
   platform: Platform
   caption: string
+  /** @deprecated Usa `media` (join via post_version_media). Mantenuto per backward compat con codice pre-004. */
   media_urls: string[]
   hashtags: string[]
   updated_at: string
@@ -48,14 +84,6 @@ export interface PostApproval {
   created_at: string
   updated_at: string
 }
-
-export interface PostWithVersions extends Post {
-  post_versions: PostVersion[]
-  post_approvals: PostApproval[]
-}
-
-export type IdeaStatus = 'pending' | 'approved' | 'rejected'
-export type SlotStatus = 'proposed' | 'confirmed' | 'cancelled'
 
 export interface Message {
   id: string
@@ -88,4 +116,94 @@ export interface AppointmentSlot {
   notes: string | null
   status: SlotStatus
   created_at: string
+}
+
+// ─── Media (migration 004) ───────────────────────────────────────────────────
+
+export interface MediaAsset {
+  id: string
+  workspace_id: string
+  uploaded_by_id: string
+  kind: MediaKind
+  mime_type: string
+  storage_path: string
+  thumbnail_path: string | null
+  file_size_bytes: number
+  width: number | null
+  height: number | null
+  /** Solo per video. Numeric in DB → number in JS, può perdere precisione oltre 2^53; OK per durate video. */
+  duration_seconds: number | null
+  exif_stripped: boolean
+  processing_status: MediaProcessingStatus
+  processing_error: string | null
+  retention_until: string | null
+  deleted_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PostVersionMediaLink {
+  post_version_id: string
+  media_id: string
+  sort_order: number
+  created_at: string
+}
+
+export interface MediaProcessingJob {
+  id: string
+  media_id: string
+  job_type: MediaJobType
+  status: MediaJobStatus
+  attempts: number
+  max_attempts: number
+  payload: Record<string, unknown> | null
+  result: Record<string, unknown> | null
+  last_error: string | null
+  scheduled_at: string
+  started_at: string | null
+  completed_at: string | null
+  created_at: string
+}
+
+// ─── Aggregati / view-model ──────────────────────────────────────────────────
+
+export interface PostVersionWithMedia extends PostVersion {
+  media: MediaAsset[]
+}
+
+export interface PostWithVersions extends Post {
+  post_versions: PostVersion[]
+  post_approvals: PostApproval[]
+}
+
+export interface PostWithMedia extends Post {
+  post_versions: PostVersionWithMedia[]
+  post_approvals: PostApproval[]
+}
+
+// ─── Costanti utili (validazione lato app) ───────────────────────────────────
+
+export const MEDIA_LIMITS = {
+  /** Hard cap server: vedi storage.buckets.file_size_limit in 004. */
+  MAX_FILE_BYTES: 524_288_000, // 500 MB
+  IMAGE_MAX_BYTES: 50 * 1024 * 1024, // 50 MB
+  VIDEO_MAX_BYTES: 500 * 1024 * 1024, // 500 MB
+  /** Reels/Shorts/TikTok hard cap (warning, non blocco). */
+  REELS_MAX_SECONDS: 90,
+  ALLOWED_IMAGE_MIMES: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const,
+  ALLOWED_VIDEO_MIMES: ['video/mp4', 'video/quicktime', 'video/webm'] as const,
+} as const
+
+export const POST_STATUS_TERMINAL: ReadonlySet<PostStatus> = new Set(['rejected', 'published'])
+
+/** Transizioni valide tra stati post. Usata per validazione applicativa. */
+export const POST_STATUS_TRANSITIONS: Readonly<Record<PostStatus, ReadonlyArray<PostStatus>>> = {
+  draft: ['submitted'],
+  submitted: ['changes_requested', 'approved', 'rejected'],
+  changes_requested: ['draft', 'submitted'],
+  approved: ['scheduled', 'published'],
+  scheduled: ['published', 'failed', 'approved'],
+  published: [],
+  rejected: [],
+  failed: ['scheduled', 'approved'],
 }

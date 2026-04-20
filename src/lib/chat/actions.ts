@@ -35,8 +35,4 @@ export async function markAsRead(workspaceId: string): Promise<void> {
     .eq('workspace_id', workspaceId)
     .neq('sender_id', user.id)
     .is('read_at', null)
-
-  revalidatePath(`/chat/${workspaceId}`)
-  revalidatePath('/client/chat')
-  revalidatePath('/chat')
 }

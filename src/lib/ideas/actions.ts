@@ -31,6 +31,53 @@ export async function submitIdea(input: {
   revalidatePath('/ideas')
 }
 
+/**
+ * Cancella un'idea.
+ * Autorizzazione (doppio strato):
+ *   1. Cliente proprietario (idea.client_id = auth.uid())
+ *   2. Freelancer del workspace a cui appartiene l'idea
+ * RLS video_ideas attuali permettono solo UPDATE/SELECT; DELETE richiede policy.
+ * Per semplicità applichiamo la logica qui: pre-check owner + delete.
+ */
+export async function deleteIdea(ideaId: string): Promise<void> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
+
+  // Fetch idea + workspace per verificare ownership
+  const { data: idea, error: fetchErr } = await supabase
+    .from('video_ideas')
+    .select('id, client_id, workspace_id')
+    .eq('id', ideaId)
+    .single()
+
+  if (fetchErr || !idea) throw new Error('Idea non trovata')
+
+  const isOwnerClient = idea.client_id === user.id
+  let isWorkspaceFreelancer = false
+  if (!isOwnerClient) {
+    const { data: ws } = await supabase
+      .from('workspaces')
+      .select('id')
+      .eq('id', idea.workspace_id)
+      .eq('freelancer_id', user.id)
+      .maybeSingle()
+    isWorkspaceFreelancer = !!ws
+  }
+
+  if (!isOwnerClient && !isWorkspaceFreelancer) {
+    throw new Error('Non autorizzato a cancellare questa idea')
+  }
+
+  const { error: delErr } = await supabase.from('video_ideas').delete().eq('id', ideaId)
+  if (delErr) throw delErr
+
+  revalidatePath('/client/ideas')
+  revalidatePath('/ideas')
+}
+
 export async function reviewIdea(input: {
   ideaId: string
   status: Extract<IdeaStatus, 'approved' | 'rejected'>

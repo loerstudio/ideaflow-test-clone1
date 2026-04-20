@@ -41,3 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .superpowers/
+
+# obsidian vault (user-local config)
+docs/vault/.obsidian/
+docs/vault/**/.trash/
