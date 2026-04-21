@@ -7,7 +7,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid min-h-[100dvh] grid-cols-1 lg:grid-cols-2">
       {/* Pannello sinistro — claim editoriale (visibile solo lg+) */}
-      <aside className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <section
+        aria-label="Presentazione IdeaFlow"
+        className="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12"
+      >
         {/* Orb gradient */}
         <div
           aria-hidden
@@ -57,10 +60,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="font-mono text-xs text-[var(--text-muted)] animate-mount" style={{ animationDelay: '240ms' }}>
           v1 · costruito con Next.js + Supabase
         </p>
-      </aside>
+      </section>
 
       {/* Pannello destro — form */}
-      <main className="flex items-center justify-center px-4 py-12 lg:px-12">
+      <main id="main" className="flex items-center justify-center px-4 py-12 lg:px-12">
         <div className="w-full max-w-sm animate-mount">
           {/* Logo mobile */}
           <div className="mb-8 text-center lg:hidden">

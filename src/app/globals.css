@@ -29,7 +29,9 @@
   --border:        rgba(168, 85, 247, 0.14);
   --border-hover:  rgba(168, 85, 247, 0.35);
   --text-primary:  #F0EAF8;
-  --text-muted:    #7A7895;
+  /* WCAG AA contrast: #908DA8 -> 5.67:1 on --surface #131120 (normal text).
+     Prev #7A7895 era 4.16:1 FAIL. Vedi ADR 2026-04-21-palette-viola-nero-canonica. */
+  --text-muted:    #908DA8;
   --accent:        #A855F7;
   --accent-dark:   #6D28D9;
   --accent-light:  #C084FC;
@@ -383,7 +385,25 @@ body > *:not(.bg-grid-dots):not(.bg-aurora-1):not(.bg-aurora-2):not(.bg-aurora-3
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 6px;
+}
+
+/* Skip link — sr-only by default, visible on keyboard focus */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: 12px 20px;
+  background: var(--accent-dark);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 0 0 8px 0;
+  transform: translateY(-100%);
+  transition: transform 180ms ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {

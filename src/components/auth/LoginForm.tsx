@@ -15,7 +15,6 @@ export default function LoginForm() {
   const [loading, setLoading] = useState(false)
 
   const errorRef = useRef<HTMLParagraphElement | null>(null)
-  const emailRef = useRef<HTMLInputElement | null>(null)
   const errorId = useId()
 
   async function handleSubmit(e: React.FormEvent) {
@@ -63,7 +62,6 @@ export default function LoginForm() {
         </label>
         <input
           id="email"
-          ref={emailRef}
           type="email"
           required
           autoComplete="email"

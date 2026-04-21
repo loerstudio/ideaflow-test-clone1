@@ -43,6 +43,9 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <a href="#main" className="skip-link">
+          Salta al contenuto principale
+        </a>
         <BackgroundDecor />
         <ToastProvider>{children}</ToastProvider>
       </body>
