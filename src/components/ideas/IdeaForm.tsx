@@ -15,6 +15,7 @@ export default function IdeaForm({ workspaceId }: Props) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [platform, setPlatform] = useState<Platform | ''>('')
+  const [deadline, setDeadline] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -32,10 +33,12 @@ export default function IdeaForm({ workspaceId }: Props) {
         title,
         description,
         platform: platform || null,
+        deadline: deadline || null,
       })
       setTitle('')
       setDescription('')
       setPlatform('')
+      setDeadline('')
     } catch (err) {
       setError(err instanceof Error ? err.message : "Errore durante l'invio")
     } finally {
@@ -69,6 +72,23 @@ export default function IdeaForm({ workspaceId }: Props) {
           rows={3}
           className={inputClass}
         />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="idea-deadline" className={labelClass}>
+          Scadenza <span className="normal-case text-[10px] text-[var(--text-muted)]/70">(opzionale)</span>
+        </label>
+        <input
+          id="idea-deadline"
+          type="date"
+          value={deadline}
+          onChange={(e) => setDeadline(e.target.value)}
+          aria-describedby="idea-deadline-help"
+          className={inputClass}
+        />
+        <span id="idea-deadline-help" className="text-[11px] text-[var(--text-muted)]">
+          Se indicata, l&apos;idea apparirà sul calendario in quella data.
+        </span>
       </div>
 
       <div className="flex flex-col gap-1">

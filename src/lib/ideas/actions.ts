@@ -10,6 +10,8 @@ export async function submitIdea(input: {
   title: string
   description: string
   platform: string | null
+  /** Optional ISO yyyy-mm-dd. Null = backlog only (not on calendar). */
+  deadline: string | null
 }): Promise<void> {
   const supabase = await createClient()
   const {
@@ -23,12 +25,14 @@ export async function submitIdea(input: {
     title: input.title.trim(),
     description: input.description.trim(),
     platform: input.platform || null,
+    deadline: input.deadline,
   })
 
   if (error) throw error
 
   revalidatePath('/client/ideas')
   revalidatePath('/ideas')
+  revalidatePath('/calendar')
 }
 
 /**
