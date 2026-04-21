@@ -19,6 +19,7 @@ Tutte in `supabase/migrations/NNN_name.sql`. Applicate via `mcp__supabase__apply
 | 008 | `008_users_freelancer_read_members.sql` | 2026-04-20 | Policy: freelancer legge propri client ([[008-users-freelancer-read-members]]) |
 | 009 | `009_ideas_delete_policies.sql` | 2026-04-20 | Policy DELETE ideas (owner + freelancer) ([[009-ideas-delete-policies]]) |
 | 010 | `010_notifications.sql` | 2026-04-20 | Tabella notifications + 2 trigger automatici ([[010-notifications]]) |
+| 011 | `011_ideas_deadline.sql` | 2026-04-21 | Optional deadline date on `video_ideas` so ideas appear on the calendar ([[011-ideas-deadline]]) |
 
 ## Policy-changes e RPC riassunto
 
