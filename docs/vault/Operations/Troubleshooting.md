@@ -103,6 +103,19 @@ tags: [operations, troubleshooting, bugs]
 - 67 errori non bloccanti, runtime OK
 - Fix opzionale: `tsconfig.json` aggiungere `"types": ["vitest/globals"]`
 
+## UI
+
+### Dropdown menu nascosto / illeggibile dietro altro contenuto
+- **Causa**: TopBar usa `backdrop-blur-xl` che crea nuovo **stacking context**. Un dropdown con `z-20` al suo interno può finire sotto elementi con `z-index` più alto (es. NotificationBell dropdown `z-50`).
+- **Fix**: allineare i dropdown del TopBar a `z-50` per il menu e `z-40` per il backdrop (pattern NotificationBell).
+- **Checklist per nuovi dropdown nel TopBar**:
+  - Menu: `z-50`
+  - Backdrop: `z-40`
+  - `bg-[var(--surface-2)]` + `backdrop-blur-xl` per opacità visiva
+  - Aggiungi `aria-expanded`, `aria-haspopup="menu"`, `aria-controls`, `role="menu"`
+  - Esc chiude + restituisce focus a trigger
+- **Riferimento**: commit `7cbf151` (WorkspaceSwitcher fix)
+
 ## Collegati
 - [[Operations/Development]]
 - [[Features/Auth]]

@@ -22,9 +22,14 @@ Poi dimmi cosa hai capito e quale item della roadmap affrontiamo.
 ## Stato corrente
 
 - **Branch**: `feat/foundation-auth` (default su GitHub `Trilligianni/ideaflow`)
-- **Test**: 75/75 vitest passing · 0 errori TS app code
-- **DB**: 10 migrations applicate su Supabase `omopmpyqgnfhjrggxsgg`
-- **Ultimo sprint**: [[Sessions/2026-04-20-sprint]]
+- **Test**: 81/81 vitest passing · 0 errori TS app code
+- **DB**: 11 migrations applicate su Supabase `omopmpyqgnfhjrggxsgg` (ultima `011_ideas_deadline`)
+- **Ultima sessione**: [[Sessions/2026-04-21-a11y-calendar-planning]]
+- **Sprint corrente**: Calendar Sprint 1 — Task 4/20 completi (vedi plan `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md`)
+
+### Macro-roadmap ufficiale
+
+Vedi sezione "Macro-roadmap ufficiale" più sotto in questo file.
 
 ### Feature attive
 
@@ -44,6 +49,62 @@ Dettagli: [[Decisions/2026-04-20-free-tier-storage-strategy]].
 ## TODO
 
 Vedi [[Roadmap]] — tabella live Dataview. Prioritari 🔴: 3 item (verify media, toast actions, fix post_version_media).
+
+## 🗺️ Macro-roadmap ufficiale (2026-04-21)
+
+Struttura macro delle aree da completare per arrivare a webapp **effettivamente usabile in produzione**. Ogni macro ha sotto-task già dettagliati nei file linkati.
+
+### A. 🔨 Calendar Sprint 1 — in corso
+
+Plan: `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md` · [[Sessions/2026-04-21-a11y-calendar-planning]]
+
+- [x] Task 1 — Migration `011_ideas_deadline`
+- [x] Task 2 — Vault doc migration
+- [x] Task 3 — Types (`VideoIdea.deadline` + `CalendarEvent`)
+- [x] Task 4 — Date helpers TDD
+- [ ] Task 5-6 — Query aggregator + server action
+- [ ] Task 7-15 — 9 componenti UI (EventPill, DayCell, MonthGrid, DayDetailPanel, CalendarFilter, NewItemDropdown, CalendarHeader, MobileDrawer, CalendarScreen)
+- [ ] Task 16 — IdeaForm deadline input
+- [ ] Task 17-18 — Wire `/calendar` + delete vecchio
+- [ ] Task 19 — `accessibility-lead` review
+- [ ] Task 20 — Final push + session log update
+
+### B. 📅 Calendar Sprint 2 — Week view
+
+Non ancora specificato. Da brainstormare dopo Sprint 1. Appuntamenti protagonisti (colonne giorno × fasce orarie).
+
+### C. 📋 Calendar Sprint 3 — Agenda view
+
+Non ancora specificato. Vista lista cronologica, mobile-first.
+
+### D. ✅ Polish UX Roadmap atomici (già su vault)
+
+Note in `Roadmap/`. 🔴 alta prio prima, 🟡 media, 🟢 bassa.
+
+- 🔴 [[Roadmap/01-verify-media-upload-e2e]] · [[Roadmap/02-toast-server-actions]] · [[Roadmap/03-fix-post-version-media]]
+- 🟡 [[Roadmap/04-card-premium-all-pages]] · [[Roadmap/05-skeleton-loaders]] · [[Roadmap/06-bottom-bar-mobile]] · [[Roadmap/07-activity-feed-dashboard]] · [[Roadmap/08-calendar-drag-drop]]
+- 🟢 [[Roadmap/09-invitations-token-flow]] · [[Roadmap/10-cron-media-retention]] · [[Roadmap/13-fix-vitest-globals-types]] · [[Roadmap/14-dark-light-mode-toggle]] · [[Roadmap/15-email-confirmation]]
+
+### E. 🚀 Pubblicazione social (killer feature)
+
+- [[Roadmap/11-ayrshare-social-publishing]] — **non iniziata**. Senza questa la webapp NON pubblica davvero sui social → rimane un "planning tool" non un "publishing tool".
+
+### F. 🏭 Production readiness
+
+- [[Roadmap/12-signed-upload-url-refactor]] — upload > 100MB fuori cap Vercel
+- [[Roadmap/_Production-deploy]] — checklist deploy completa (Sentry, analytics, custom domain, ffmpeg external, backup DB, TZ=Europe/Rome env, …)
+
+### G. 🧪 Testing e qualità
+
+- Coverage E2E (Playwright) — non ancora presente
+- WCAG audit completo (non solo auth): dashboard, calendar, post editor, chat, appointments, ideas, settings
+- Lighthouse score baseline
+
+### H. 📖 Docs utente
+
+- README utente (uso come freelancer / come cliente)
+- Video demo
+- FAQ troubleshooting utente finale
 
 ## Setup ambiente
 
