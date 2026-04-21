@@ -223,6 +223,56 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          metadata: Json | null
+          read_at: string | null
+          recipient_id: string
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          workspace_id: string | null
+        }
+        Insert: {
+          actor_id?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          metadata?: Json | null
+          read_at?: string | null
+          recipient_id: string
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          workspace_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          metadata?: Json | null
+          read_at?: string | null
+          recipient_id?: string
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_approvals: {
         Row: {
           client_id: string
@@ -417,6 +467,7 @@ export type Database = {
         Row: {
           client_id: string
           created_at: string
+          deadline: string | null
           description: string
           freelancer_note: string | null
           id: string
@@ -428,6 +479,7 @@ export type Database = {
         Insert: {
           client_id: string
           created_at?: string
+          deadline?: string | null
           description: string
           freelancer_note?: string | null
           id?: string
@@ -439,6 +491,7 @@ export type Database = {
         Update: {
           client_id?: string
           created_at?: string
+          deadline?: string | null
           description?: string
           freelancer_note?: string | null
           id?: string
@@ -450,6 +503,50 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "video_ideas_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_invitations: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by_id: string
+          token: string
+          used_at: string | null
+          used_by_id: string | null
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by_id: string
+          token: string
+          used_at?: string | null
+          used_by_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by_id?: string
+          token?: string
+          used_at?: string | null
+          used_by_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invitations_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -524,6 +621,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_invitation: { Args: { p_token: string }; Returns: string }
       find_user_by_email: {
         Args: { p_email: string }
         Returns: {
@@ -531,16 +629,26 @@ export type Database = {
           role: string
         }[]
       }
+      is_workspace_owner: { Args: { workspace_uuid: string }; Returns: boolean }
       list_available_clients: {
         Args: { p_workspace_id: string }
         Returns: {
-          id: string
-          email: string
           created_at: string
+          email: string
+          id: string
         }[]
       }
-      is_workspace_owner: { Args: { workspace_uuid: string }; Returns: boolean }
       media_workspace_from_path: { Args: { p: string }; Returns: string }
+      preview_invitation: {
+        Args: { p_token: string }
+        Returns: {
+          email: string
+          expires_at: string
+          used: boolean
+          workspace_id: string
+          workspace_name: string
+        }[]
+      }
     }
     Enums: {
       idea_status: "pending" | "approved" | "rejected"
@@ -548,6 +656,14 @@ export type Database = {
       media_job_type: "compress" | "thumbnail" | "exif_strip" | "probe"
       media_kind: "image" | "video"
       media_proc_status: "pending" | "processing" | "ready" | "failed"
+      notification_type:
+        | "post_submitted"
+        | "post_approved"
+        | "post_changes_requested"
+        | "post_rejected"
+        | "idea_submitted"
+        | "idea_approved"
+        | "idea_rejected"
       slot_status: "proposed" | "confirmed" | "cancelled"
     }
     CompositeTypes: {
@@ -681,6 +797,15 @@ export const Constants = {
       media_job_type: ["compress", "thumbnail", "exif_strip", "probe"],
       media_kind: ["image", "video"],
       media_proc_status: ["pending", "processing", "ready", "failed"],
+      notification_type: [
+        "post_submitted",
+        "post_approved",
+        "post_changes_requested",
+        "post_rejected",
+        "idea_submitted",
+        "idea_approved",
+        "idea_rejected",
+      ],
       slot_status: ["proposed", "confirmed", "cancelled"],
     },
   },

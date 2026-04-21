@@ -1,10 +1,12 @@
 // src/app/(freelancer)/clients/page.tsx
 import { Users } from 'lucide-react'
-import { getWorkspaces, getWorkspaceMembers, getAvailableClients } from '@/lib/workspace/queries'
+import { getWorkspaces, getWorkspaceMembers } from '@/lib/workspace/queries'
+import { listPendingInvitations } from '@/lib/invitations/queries'
 import { switchWorkspace, removeClient } from '@/lib/workspace/actions'
 import WorkspaceForm from '@/components/workspace/WorkspaceForm'
 import AssignClientForm from '@/components/workspace/AssignClientForm'
-import ClientPicker from '@/components/workspace/ClientPicker'
+import InvitationForm from '@/components/workspace/InvitationForm'
+import PendingInvitationItem from '@/components/workspace/PendingInvitationItem'
 
 export default async function ClientsPage() {
   const workspaces = await getWorkspaces()
@@ -13,8 +15,8 @@ export default async function ClientsPage() {
     workspaces.map(async (ws) => ({
       ...ws,
       members: await getWorkspaceMembers(ws.id),
-      available: await getAvailableClients(ws.id),
-    }))
+      invitations: await listPendingInvitations(ws.id),
+    })),
   )
 
   return (
@@ -29,7 +31,9 @@ export default async function ClientsPage() {
         </h2>
 
         {workspacesWithMembers.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">Nessun workspace. Creane uno qui sotto.</p>
+          <p className="text-sm text-[var(--text-muted)]">
+            Nessun workspace. Creane uno qui sotto.
+          </p>
         ) : (
           <ul className="flex flex-col gap-4">
             {workspacesWithMembers.map((ws, i) => (
@@ -42,29 +46,36 @@ export default async function ClientsPage() {
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Users size={16} className="text-[var(--text-muted)]" />
-                    <span className="text-sm font-medium text-[var(--text-primary)]">{ws.name}</span>
+                    <span className="text-sm font-medium text-[var(--text-primary)]">
+                      {ws.name}
+                    </span>
                   </div>
                   <form action={switchWorkspace.bind(null, ws.id)}>
                     <button
                       type="submit"
-                      className="cursor-pointer text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                      className="cursor-pointer text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[4px] px-1"
                     >
                       Attiva
                     </button>
                   </form>
                 </div>
 
-                {/* Clienti assegnati */}
+                {/* Clienti già associati */}
                 {ws.members.length > 0 ? (
                   <div className="mb-3 flex flex-col gap-1">
                     {ws.members.map((member) => (
-                      <div key={member.id} className="flex items-center justify-between rounded-[8px] bg-[var(--surface-2)] px-3 py-2">
-                        <span className="text-xs text-[var(--text-primary)]">{member.email}</span>
+                      <div
+                        key={member.id}
+                        className="flex items-center justify-between rounded-[8px] bg-[var(--surface-2)] px-3 py-2"
+                      >
+                        <span className="text-xs text-[var(--text-primary)]">
+                          {member.email}
+                        </span>
                         <form action={removeClient.bind(null, ws.id, member.id)}>
                           <button
                             type="submit"
                             aria-label={`Rimuovi ${member.email} da ${ws.name}`}
-                            className="cursor-pointer text-[10px] text-[var(--text-muted)] transition-colors hover:text-red-400"
+                            className="cursor-pointer text-[10px] text-[var(--text-muted)] transition-colors hover:text-red-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 rounded-[4px] px-1"
                           >
                             Rimuovi
                           </button>
@@ -73,23 +84,34 @@ export default async function ClientsPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="mb-3 text-xs text-[var(--text-muted)]">Nessun cliente assegnato</p>
+                  <p className="mb-3 text-xs text-[var(--text-muted)]">
+                    Nessun cliente assegnato
+                  </p>
                 )}
 
-                {/* Picker: aggiungi da lista client registrati */}
-                {ws.available.length > 0 && (
+                {/* Inviti pendenti */}
+                {ws.invitations.length > 0 && (
                   <div className="mb-3">
                     <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-                      Client registrati disponibili
+                      Inviti in attesa ({ws.invitations.length})
                     </p>
-                    <ClientPicker workspaceId={ws.id} clients={ws.available} />
+                    <div className="flex flex-col gap-1">
+                      {ws.invitations.map((inv) => (
+                        <PendingInvitationItem key={inv.id} invitation={inv} />
+                      ))}
+                    </div>
                   </div>
                 )}
 
-                {/* Fallback: associa per email manuale */}
+                {/* Genera nuovo invito */}
+                <div className="mb-3">
+                  <InvitationForm workspaceId={ws.id} />
+                </div>
+
+                {/* Fallback: associa cliente già registrato tramite email */}
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-[10px] uppercase tracking-wide text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-                    Oppure associa tramite email
+                  <summary className="cursor-pointer text-[10px] uppercase tracking-wide text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[4px]">
+                    Associa un cliente già registrato tramite email
                   </summary>
                   <div className="mt-2">
                     <AssignClientForm workspaceId={ws.id} />

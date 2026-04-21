@@ -20,13 +20,16 @@ Tutte in `supabase/migrations/NNN_name.sql`. Applicate via `mcp__supabase__apply
 | 009 | `009_ideas_delete_policies.sql` | 2026-04-20 | Policy DELETE ideas (owner + freelancer) ([[009-ideas-delete-policies]]) |
 | 010 | `010_notifications.sql` | 2026-04-20 | Tabella notifications + 2 trigger automatici ([[010-notifications]]) |
 | 011 | `011_ideas_deadline.sql` | 2026-04-21 | Optional deadline date on `video_ideas` so ideas appear on the calendar ([[011-ideas-deadline]]) |
+| 012 | `012_workspace_invitations.sql` | 2026-04-21 | Invitation-token flow: `workspace_invitations` table + `preview_invitation` / `accept_invitation` RPC. Replaces `list_available_clients` privacy leak ([[012-workspace-invitations]]) |
 
 ## Policy-changes e RPC riassunto
 
 - RPC registrate:
   - `find_user_by_email(p_email text)` → id, role
-  - `list_available_clients(p_workspace_id uuid)` → id, email, created_at
+  - `list_available_clients(p_workspace_id uuid)` → id, email, created_at (⚠️ deprecated dal 012, no longer used dalla UI)
   - `media_workspace_from_path(p text)` → uuid (helper)
+  - `preview_invitation(p_token text)` → workspace_id, workspace_name, email, expires_at, used (pubblica, safe pre-login)
+  - `accept_invitation(p_token text)` → workspace_id (autenticata, valida email+role, idempotent su membership)
 
 - Trigger automatici:
   - `on_auth_user_created` (auth.users → public.users)

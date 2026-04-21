@@ -19,6 +19,16 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }))
 
+const mockSetPendingInvite = vi.fn()
+const mockAcceptInvitationByToken = vi.fn()
+
+vi.mock('@/lib/invitations/pending', () => ({
+  setPendingInvite: (...args: unknown[]) => mockSetPendingInvite(...args),
+}))
+vi.mock('@/lib/invitations/actions', () => ({
+  acceptInvitationByToken: (...args: unknown[]) => mockAcceptInvitationByToken(...args),
+}))
+
 beforeEach(() => {
   vi.clearAllMocks()
   // Default: updates succeed silently (role safety-net path).
@@ -134,5 +144,54 @@ describe('RegisterForm', () => {
       const link = screen.getByRole('link', { name: /torna al login/i })
       expect(link.getAttribute('href')).toBe('/login')
     })
+  })
+
+  it('stashes the invite token via setPendingInvite when signup returns no session', async () => {
+    mockSignUp.mockResolvedValue({
+      data: { user: { id: 'u1' }, session: null },
+      error: null,
+    })
+    mockSetPendingInvite.mockResolvedValue(undefined)
+
+    render(<RegisterForm inviteToken="inv-xyz" />)
+    fillForm()
+    fireEvent.click(screen.getByRole('button', { name: /crea account/i }))
+
+    await waitFor(() => {
+      expect(mockSetPendingInvite).toHaveBeenCalledWith('inv-xyz')
+    })
+  })
+
+  it('auto-accepts the invite after signup when a client session is returned immediately', async () => {
+    mockSignUp.mockResolvedValue({
+      data: { user: { id: 'u1' }, session: { access_token: 'x' } },
+      error: null,
+    })
+    mockAcceptInvitationByToken.mockResolvedValue('ws-42')
+
+    render(<RegisterForm inviteToken="inv-abc" initialRole="client" lockRole />)
+    fillForm()
+    fireEvent.click(screen.getByRole('button', { name: /crea account/i }))
+
+    await waitFor(() => {
+      expect(mockAcceptInvitationByToken).toHaveBeenCalledWith('inv-abc')
+    })
+    expect(mockPush).toHaveBeenCalledWith('/client/calendar')
+  })
+
+  it('renders the workspace name helper when invited', () => {
+    render(
+      <RegisterForm
+        initialRole="client"
+        lockRole
+        lockEmail
+        initialEmail="client@example.com"
+        inviteToken="inv-1"
+        inviteWorkspaceName="Studio Rossi"
+      />,
+    )
+    expect(screen.getByText(/Studio Rossi/)).toBeDefined()
+    const emailInput = screen.getByLabelText('Email') as HTMLInputElement
+    expect(emailInput.readOnly).toBe(true)
   })
 })

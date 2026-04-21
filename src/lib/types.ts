@@ -210,6 +210,39 @@ export const POST_STATUS_TRANSITIONS: Readonly<Record<PostStatus, ReadonlyArray<
   failed: ['scheduled', 'approved'],
 }
 
+// ─── Workspace invitations (migration 012) ───────────────────────────────────
+
+export interface WorkspaceInvitation {
+  id: string
+  token: string
+  email: string
+  workspace_id: string
+  invited_by_id: string
+  expires_at: string
+  used_at: string | null
+  used_by_id: string | null
+  created_at: string
+}
+
+/** Aggregated row for "pending invitations" list on /clients. */
+export interface PendingInvitation {
+  id: string
+  email: string
+  expires_at: string
+  created_at: string
+  /** Fully qualified registration URL to share with the invitee. */
+  url: string
+}
+
+/** Preview returned by `preview_invitation(token)` for unauthenticated UI. */
+export interface InvitationPreview {
+  workspace_id: string
+  workspace_name: string
+  email: string
+  expires_at: string
+  used: boolean
+}
+
 // ─── Calendar (Sprint 1) ─────────────────────────────────────────────────────
 
 export type CalendarEntityType = 'post' | 'appointment' | 'idea'

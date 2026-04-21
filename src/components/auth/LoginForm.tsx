@@ -5,6 +5,8 @@ import { flushSync } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { acceptInvitationByToken } from '@/lib/invitations/actions'
+import { consumePendingInvite } from '@/lib/invitations/pending'
 import type { Role } from '@/lib/types'
 
 export default function LoginForm() {
@@ -40,6 +42,20 @@ export default function LoginForm() {
     if (user) {
       const { data } = await supabase.from('users').select('role').eq('id', user.id).single()
       const role = data?.role as Role
+
+      // Consume any invitation stashed during sign-up (email confirm flow).
+      // Failures are non-blocking — log and continue to the normal redirect.
+      if (role === 'client') {
+        try {
+          const pendingToken = await consumePendingInvite()
+          if (pendingToken) {
+            await acceptInvitationByToken(pendingToken)
+          }
+        } catch (err) {
+          console.warn('Failed to consume pending invitation', err)
+        }
+      }
+
       router.push(role === 'client' ? '/client/calendar' : '/dashboard')
       router.refresh()
     }

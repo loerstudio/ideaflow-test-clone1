@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, Mail } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { acceptInvitationByToken } from '@/lib/invitations/actions'
+import { setPendingInvite } from '@/lib/invitations/pending'
 import type { Role } from '@/lib/types'
 
 interface Props {
@@ -13,8 +15,18 @@ interface Props {
   initialRole?: Role
   /** Se true, campo ruolo è bloccato (utile per link invito). */
   lockRole?: boolean
+  /** Se true, anche il campo email è bloccato (caso invito con email fissata). */
+  lockEmail?: boolean
   /** Email pre-compilata (utile per link invito). */
   initialEmail?: string
+  /**
+   * Token invito da consumare dopo signup. Se la sessione è immediata
+   * (email confirm OFF) accettiamo subito l'invito; altrimenti salviamo il
+   * token in un cookie short-lived che LoginForm consuma al primo accesso.
+   */
+  inviteToken?: string
+  /** Nome workspace per UI informativa quando inviteToken è presente. */
+  inviteWorkspaceName?: string
 }
 
 type Status = 'idle' | 'submitting' | 'error' | 'awaiting-confirmation'
@@ -22,7 +34,10 @@ type Status = 'idle' | 'submitting' | 'error' | 'awaiting-confirmation'
 export default function RegisterForm({
   initialRole = 'freelancer',
   lockRole = false,
+  lockEmail = false,
   initialEmail = '',
+  inviteToken,
+  inviteWorkspaceName,
 }: Props) {
   const router = useRouter()
   const [role, setRole] = useState<Role>(initialRole)
@@ -73,8 +88,16 @@ export default function RegisterForm({
     }
 
     // Email confirmation ON: Supabase returns a user but no session until the
-    // user clicks the link in their inbox. Show the success panel and stop.
+    // user clicks the link in their inbox. Stash any invite token so the
+    // post-confirm login can consume it, then show the confirm-email panel.
     if (!authData.session) {
+      if (inviteToken) {
+        try {
+          await setPendingInvite(inviteToken)
+        } catch (err) {
+          console.warn('Failed to stash pending invitation', err)
+        }
+      }
       flushSync(() => {
         setConfirmEmail(email)
         setStatus('awaiting-confirmation')
@@ -86,6 +109,16 @@ export default function RegisterForm({
     // il ruolo è già corretto. Se l'utente esisteva già con ruolo sbagliato
     // (es. primi tentativi pre-fix), correggi ora.
     await supabase.from('users').update({ role }).eq('id', authData.user.id)
+
+    // Session is live → accept the invitation immediately so the client
+    // lands directly in their new workspace.
+    if (inviteToken && role === 'client') {
+      try {
+        await acceptInvitationByToken(inviteToken)
+      } catch (err) {
+        console.warn('Failed to auto-accept invitation after signup', err)
+      }
+    }
 
     router.push(role === 'client' ? '/client/calendar' : '/dashboard')
     router.refresh()
@@ -187,6 +220,11 @@ export default function RegisterForm({
       {lockRole && (
         <p className="rounded-[8px] bg-[var(--accent-subtle)] px-3 py-2 text-xs text-[var(--accent)]">
           Registrazione come <strong>{role === 'client' ? 'cliente' : 'social media manager'}</strong>
+          {inviteWorkspaceName && (
+            <>
+              {' '}di <strong>{inviteWorkspaceName}</strong>
+            </>
+          )}
         </p>
       )}
 
@@ -216,14 +254,20 @@ export default function RegisterForm({
           id="email"
           type="email"
           required
+          readOnly={lockEmail}
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="tu@esempio.com"
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : undefined}
-          className={inputClass}
+          className={`${inputClass} ${lockEmail ? 'opacity-80 cursor-not-allowed' : ''}`}
         />
+        {lockEmail && (
+          <p className="text-[11px] text-[var(--text-muted)]">
+            L&apos;email è fissata dall&apos;invito e non può essere cambiata.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
