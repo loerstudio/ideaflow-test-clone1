@@ -29,32 +29,38 @@ Adatta il tono (caveman mode è attivo dai hook), ma il **contenuto** è quello.
 
 Solo dopo che l'utente ha letto e risposto, continuare con la **priorità ordinata** (sezione [[#🗺️ Priorità di esecuzione]]).
 
-Se l'utente dice "procedi", partire da **Calendar Sprint 1 Task 5** (plan file: `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md`).
+Se l'utente dice "procedi", partire dalla **Fase 2: i 5 pilastri di utilità**. Sprint 1 calendar è **completo**.
 
 ---
 
 ## 📸 Stato al momento dell'handoff
 
-- **Data**: 2026-04-21 (sera)
+- **Data**: 2026-04-21 (fine giornata, post-Sprint 1)
 - **Branch**: `feat/foundation-auth` — pushed, synced con origin
-- **Ultimo commit**: `a7768f7` (docs vault sync)
-- **Test**: 81/81 vitest passing · 0 errori TS app code
+- **Ultimo commit**: `7738479` (docs vault: session log Sprint 1)
+- **Test**: 119/119 vitest passing · 0 errori TS app code
 - **DB**: 11 migrations · Supabase `omopmpyqgnfhjrggxsgg`
-- **Sprint attivo**: Calendar Sprint 1 — **Task 4/20 completi** (migration, vault doc, types, date helpers)
-- **Mode**: **inline execution, low-token** (no più subagent dispatches; `accessibility-lead` solo a fine Sprint 1)
+- **Sprint appena chiuso**: ✅ Calendar Sprint 1 — **20/20 task**. Nuovo calendario freelancer live (split layout, filtro, drawer mobile, idee con deadline, a11y lead GO)
+- **Mode**: **inline execution, low-token** + accessibility-lead pre-consult + final audit a ogni sprint
 - **Stack confermato**: Supabase + Next.js 16 + Tailwind v4 + Vitest
 - **Palette canonica**: viola/nero (ADR [[Decisions/2026-04-21-palette-viola-nero-canonica]])
 - **Vault = single source of truth**
 
 ### File di riferimento primari
 
+- Session log Sprint 1: [[Sessions/2026-04-21-calendar-sprint-1]]
 - Plan calendar Sprint 1: `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md`
 - Spec calendar Sprint 1: `docs/superpowers/specs/2026-04-21-calendar-sprint-1-design.md`
-- Ultima sessione dettagliata: [[Sessions/2026-04-21-a11y-calendar-planning]]
+
+### Known limitations Sprint 1 (da prendere in Sprint 2 o polish)
+
+- No arrow-key nav nel mese (Tab-only fallback, autorizzato da spec §7).
+- `matchMedia` non risegue rotazioni lg↔mobile con drawer aperto (edge case).
+- DayCell `day === null` branch è dead code (MonthGrid fillerisce sempre).
 
 ### Nota TZ da non dimenticare
 
-Task 4 ha usato `Date` in local time + `toISOString()` che in Task 5 (query Supabase) assume **server TZ = Europe/Rome**. Deploy su Vercel richiede `TZ=Europe/Rome` env var OPPURE rewriting dei helpers. Affrontare durante Task 5 o Task 20 (deploy checklist).
+Date helpers usano `Date` local + `toISOString()`. Deploy su Vercel richiede `TZ=Europe/Rome` env var OPPURE refactor dei helpers. Affrontare in deploy checklist (Fase 2.5).
 
 ---
 

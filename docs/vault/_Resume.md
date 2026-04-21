@@ -34,11 +34,11 @@ Poi dimmi cosa hai capito e quale item della roadmap affrontiamo.
 
 ## Stato corrente
 
-- **Branch**: `feat/foundation-auth` (default su GitHub `Trilligianni/ideaflow`)
-- **Test**: 81/81 vitest passing · 0 errori TS app code
+- **Branch**: `feat/foundation-auth` (default su GitHub `Trilligianni/ideaflow`) — pushed
+- **Test**: 119/119 vitest passing · 0 errori TS app code
 - **DB**: 11 migrations applicate su Supabase `omopmpyqgnfhjrggxsgg` (ultima `011_ideas_deadline`)
-- **Ultima sessione**: [[Sessions/2026-04-21-a11y-calendar-planning]]
-- **Sprint corrente**: Calendar Sprint 1 — Task 4/20 completi (vedi plan `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md`)
+- **Ultima sessione**: [[Sessions/2026-04-21-calendar-sprint-1]] — Sprint 1 shipped
+- **Sprint corrente**: ✅ Calendar Sprint 1 COMPLETO (20/20 task). Prossimo focus: i 5 pilastri di utilità (vedi `_NextSession.md`)
 
 ### Macro-roadmap ufficiale
 
@@ -67,20 +67,22 @@ Vedi [[Roadmap]] — tabella live Dataview. Prioritari 🔴: 3 item (verify medi
 
 Struttura macro delle aree da completare per arrivare a webapp **effettivamente usabile in produzione**. Ogni macro ha sotto-task già dettagliati nei file linkati.
 
-### A. 🔨 Calendar Sprint 1 — in corso
+### A. ✅ Calendar Sprint 1 — SHIPPED (2026-04-21)
 
-Plan: `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md` · [[Sessions/2026-04-21-a11y-calendar-planning]]
+Plan: `docs/superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md` · [[Sessions/2026-04-21-calendar-sprint-1]]
 
 - [x] Task 1 — Migration `011_ideas_deadline`
 - [x] Task 2 — Vault doc migration
 - [x] Task 3 — Types (`VideoIdea.deadline` + `CalendarEvent`)
 - [x] Task 4 — Date helpers TDD
-- [ ] Task 5-6 — Query aggregator + server action
-- [ ] Task 7-15 — 9 componenti UI (EventPill, DayCell, MonthGrid, DayDetailPanel, CalendarFilter, NewItemDropdown, CalendarHeader, MobileDrawer, CalendarScreen)
-- [ ] Task 16 — IdeaForm deadline input
-- [ ] Task 17-18 — Wire `/calendar` + delete vecchio
-- [ ] Task 19 — `accessibility-lead` review
-- [ ] Task 20 — Final push + session log update
+- [x] Task 5-6 — Query aggregator + server action
+- [x] Task 7-15 — 9 componenti UI
+- [x] Task 16 — IdeaForm deadline input
+- [x] Task 17-18 — Wire `/calendar` + delete vecchio
+- [x] Task 19 — `accessibility-lead` review (GO con M1 fix applicato inline)
+- [x] Task 20 — Final push + session log
+
+**Outcome**: calendario freelancer nuovo con split layout + drawer mobile + filtro + idee con deadline sul mese. 119/119 test. A11y lead GO.
 
 ### B. 📅 Calendar Sprint 2 — Week view
 
