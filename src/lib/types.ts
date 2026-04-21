@@ -103,6 +103,8 @@ export interface VideoIdea {
   platform: Platform | null
   status: IdeaStatus
   freelancer_note: string | null
+  /** ISO date (yyyy-mm-dd) or null. Null = backlog only (not on calendar). Added in migration 011. */
+  deadline: string | null
   created_at: string
 }
 
@@ -207,3 +209,40 @@ export const POST_STATUS_TRANSITIONS: Readonly<Record<PostStatus, ReadonlyArray<
   rejected: [],
   failed: ['scheduled', 'approved'],
 }
+
+// ─── Calendar (Sprint 1) ─────────────────────────────────────────────────────
+
+export type CalendarEntityType = 'post' | 'appointment' | 'idea'
+
+export interface CalendarEventBase {
+  id: string
+  type: CalendarEntityType
+  /** ISO yyyy-mm-dd, used to bucket events into day cells. */
+  date: string
+  title: string
+  /** Canonical navigation target for click-through. */
+  href: string
+}
+
+export interface CalendarPostEvent extends CalendarEventBase {
+  type: 'post'
+  status: PostStatus
+}
+
+export interface CalendarAppointmentEvent extends CalendarEventBase {
+  type: 'appointment'
+  /** HH:mm local time derived from appointment_slots.datetime. */
+  time: string
+  duration_minutes: number
+  location: string | null
+  slotStatus: SlotStatus
+}
+
+export interface CalendarIdeaEvent extends CalendarEventBase {
+  type: 'idea'
+}
+
+export type CalendarEvent =
+  | CalendarPostEvent
+  | CalendarAppointmentEvent
+  | CalendarIdeaEvent
