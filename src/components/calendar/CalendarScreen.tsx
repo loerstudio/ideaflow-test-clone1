@@ -44,6 +44,10 @@ export default function CalendarScreen({
   const [, startTransition] = useTransition()
 
   const hasInteracted = useRef(false)
+  const desktopPanelRef = useRef<HTMLDivElement | null>(null)
+  // Set to true by handleSelectDay so the next render can move focus into
+  // the desktop panel. Reset inside the effect once focus has been handed off.
+  const pendingDesktopFocus = useRef(false)
 
   // Hydrate filter from localStorage after mount (SSR-safe).
   useEffect(() => {
@@ -77,6 +81,9 @@ export default function CalendarScreen({
     setMonth(next.getMonth())
   }
   function goToday() {
+    const alreadyOnToday =
+      year === today.getFullYear() && month === today.getMonth()
+    if (alreadyOnToday && selectedIso === isoOf(today)) return
     setYear(today.getFullYear())
     setMonth(today.getMonth())
     setSelectedIso(isoOf(today))
@@ -91,10 +98,37 @@ export default function CalendarScreen({
   function handleSelectDay(iso: string) {
     setSelectedIso(iso)
     hasInteracted.current = true
-    if (typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches) {
+    const isMobile =
+      typeof window !== 'undefined' && window.matchMedia(MOBILE_MQ).matches
+    if (isMobile) {
       setDrawerOpen(true)
+    } else {
+      // On desktop, schedule focus transfer into the panel so keyboard users
+      // land on the newly revealed content (spec §7). The MobileDrawer handles
+      // its own focus on mobile via initial-focus on the close button.
+      pendingDesktopFocus.current = true
     }
   }
+
+  // After the panel re-renders with the selected day's events, move focus to
+  // the first event link (or to the empty-state container as a fallback).
+  useEffect(() => {
+    if (!pendingDesktopFocus.current) return
+    pendingDesktopFocus.current = false
+    const panel = desktopPanelRef.current
+    if (!panel) return
+    const firstLink = panel.querySelector<HTMLAnchorElement>('a[href]')
+    if (firstLink) {
+      firstLink.focus()
+      return
+    }
+    // Empty day: focus the heading so SR reads the day title on landing.
+    const heading = panel.querySelector<HTMLHeadingElement>('h2')
+    if (heading) {
+      heading.setAttribute('tabindex', '-1')
+      heading.focus()
+    }
+  }, [selectedIso, events])
 
   const grouped = groupEventsByDay(events)
   const selectedEvents = grouped.get(selectedIso) ?? []
@@ -141,7 +175,7 @@ export default function CalendarScreen({
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-          <div className="hidden lg:block">
+          <div ref={desktopPanelRef} className="hidden lg:block">
             <DayDetailPanel
               day={selectedDate}
               events={selectedEvents}
