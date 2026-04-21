@@ -16,9 +16,10 @@ Knowledge base del progetto. Apri `docs/vault/` come **vault Obsidian**.
 
 ## 🚀 Per riprendere
 
+→ **[[_NextSession]]** — se stai ripartendo dopo `/clear`, LEGGI QUESTA PER PRIMA
 → [[_Resume]] — briefing rapido + prompt Claude
 → [[Roadmap]] — TODO con Dataview live
-→ [[Sessions/2026-04-20-sprint]] — ultima sessione
+→ [[Sessions/2026-04-21-a11y-calendar-planning]] — ultima sessione
 
 ---
 

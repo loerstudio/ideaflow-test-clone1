@@ -9,6 +9,19 @@ Apri questa nota per prima a inizio sessione Claude.
 
 ## Prompt per ripartire
 
+**Per restart dopo un `/clear` con handoff preparato (caso standard dal 2026-04-21):**
+
+```
+Riprendiamo IdeaFlow. Leggi PRIMA:
+- docs/vault/_NextSession.md (handoff con protocollo di ripartenza)
+
+Poi segui il protocollo di quella nota: la prima risposta deve essere
+"Come rendere effettivamente utile la webapp". Dopo continuiamo
+con la priorità di esecuzione.
+```
+
+**Per restart generico (senza handoff):**
+
 ```
 Riprendiamo IdeaFlow. Leggi:
 - docs/vault/_Home.md
