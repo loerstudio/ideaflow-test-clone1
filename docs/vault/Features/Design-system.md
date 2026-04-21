@@ -8,7 +8,9 @@ created: 2026-04-20
 
 # Design system
 
-Vibe: **premium/editorial** con palette viola/nero. Riferimento skill applicate: `design-taste-frontend`, `emil-design-eng`.
+Vibe: **premium/editorial** con palette viola/nero (ADR: [[Decisions/2026-04-21-palette-viola-nero-canonica]]). Riferimento skill applicate: `design-taste-frontend`, `emil-design-eng`.
+
+**CLAUDE.md globale supersession**: il `CLAUDE.md` a `/Users/trilligianni/CLAUDE.md` menziona palette "Terra di Siena" come default generale. Per IdeaFlow questa sezione è **obsoleta**: vale la palette viola/nero documentata qui.
 
 ## Palette
 
@@ -28,6 +30,8 @@ Vibe: **premium/editorial** con palette viola/nero. Riferimento skill applicate:
 | `--accent-subtle` | `rgba(168,85,247,0.10)` | backdrop tinted |
 
 Gradient: `--gradient-accent` (135deg accent → accent-dark) usato su bottoni primari e logo.
+
+**Nota WCAG contrast**: il gradient submit usa start scurito `#8B47D6` (non `#A855F7`) per garantire contrasto ≥ 4.5:1 con testo bianco font-semibold ~14px. Vedi [[Decisions/2026-04-21-palette-viola-nero-canonica]].
 
 ## Font
 

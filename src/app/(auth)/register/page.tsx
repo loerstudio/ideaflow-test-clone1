@@ -1,7 +1,13 @@
 // src/app/(auth)/register/page.tsx
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import RegisterForm from '@/components/auth/RegisterForm'
 import type { Role } from '@/lib/types'
+
+export const metadata: Metadata = {
+  title: 'Crea account — IdeaFlow',
+  description: 'Crea un account IdeaFlow come Social Media Manager o cliente.',
+}
 
 interface Props {
   searchParams: Promise<{ role?: string; email?: string; lock?: string }>
@@ -20,7 +26,7 @@ export default async function RegisterPage({ searchParams }: Props) {
 
   return (
     <>
-      <h2 className="mb-6 text-lg font-semibold text-[var(--text-primary)]">Crea account</h2>
+      <h1 className="mb-6 text-lg font-semibold text-[var(--text-primary)]">Crea account</h1>
       <RegisterForm
         initialRole={initialRole}
         initialEmail={initialEmail}

@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useRouter } from 'next/navigation'
+import { AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Role } from '@/lib/types'
 
@@ -12,6 +14,10 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
+  const errorRef = useRef<HTMLParagraphElement | null>(null)
+  const emailRef = useRef<HTMLInputElement | null>(null)
+  const errorId = useId()
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
@@ -21,8 +27,13 @@ export default function LoginForm() {
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
 
     if (authError) {
-      setError('Email o password non corretti.')
-      setLoading(false)
+      // Render errore sincronamente, poi sposta focus
+      flushSync(() => {
+        setError('Email o password non corretti.')
+        setLoading(false)
+      })
+      // Focus sull'alert (tabIndex=-1 per renderlo focusable)
+      errorRef.current?.focus()
       return
     }
 
@@ -35,42 +46,82 @@ export default function LoginForm() {
     }
   }
 
-  const inputClass = "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-colors"
+  const inputClass = "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-colors aria-invalid:border-red-400/60"
+
+  const hasError = !!error
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-4"
+      aria-busy={loading}
+      noValidate
+    >
       <div className="flex flex-col gap-1.5">
         <label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
           Email
         </label>
-        <input id="email" type="email" required value={email}
+        <input
+          id="email"
+          ref={emailRef}
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="tu@esempio.com" className={inputClass} />
+          placeholder="tu@esempio.com"
+          aria-invalid={hasError}
+          aria-describedby={hasError ? errorId : undefined}
+          className={inputClass}
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
           Password
         </label>
-        <input id="password" type="password" required value={password}
+        <input
+          id="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••" className={inputClass} />
+          placeholder="••••••••"
+          aria-invalid={hasError}
+          aria-describedby={hasError ? errorId : undefined}
+          className={inputClass}
+        />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-400">{error}</p>
+      {hasError && (
+        <p
+          id={errorId}
+          ref={errorRef}
+          role="alert"
+          tabIndex={-1}
+          className="flex items-start gap-2 rounded-[8px] border border-red-400/30 bg-red-950/30 px-3 py-2 text-sm text-red-300 focus:outline-none focus:ring-2 focus:ring-red-400/60"
+        >
+          <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </p>
       )}
+
+      {/* Live region sr-only per annunciare loading */}
+      <span aria-live="polite" className="sr-only">
+        {loading ? 'Accesso in corso' : ''}
+      </span>
 
       <button
         type="submit"
         disabled={loading}
         className="mt-1 cursor-pointer rounded-[9999px] py-2.5 text-sm font-semibold text-white transition-all disabled:opacity-50"
         style={{
-          background: 'linear-gradient(135deg, #A855F7, #6D28D9)',
-          boxShadow: loading ? 'none' : '0 0 16px rgba(168,85,247,0.3)',
+          background: 'linear-gradient(135deg, #8B47D6, #6D28D9)',
+          boxShadow: loading ? 'none' : '0 0 16px rgba(139,71,214,0.35)',
         }}
       >
-        {loading ? 'Accesso...' : 'Accedi'}
+        {loading ? 'Accesso…' : 'Accedi'}
       </button>
     </form>
   )

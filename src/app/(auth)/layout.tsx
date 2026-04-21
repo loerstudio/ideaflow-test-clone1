@@ -70,9 +70,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             >
               <span className="text-lg font-bold text-white">I</span>
             </div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            <p className="font-display text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               IdeaFlow
-            </h1>
+            </p>
             <p className="mt-1 text-sm text-[var(--text-muted)]">Social media management</p>
           </div>
 
