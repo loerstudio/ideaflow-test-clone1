@@ -35,10 +35,13 @@ Poi dimmi cosa hai capito e quale item della roadmap affrontiamo.
 ## Stato corrente
 
 - **Branch**: `feat/foundation-auth` (default su GitHub `Trilligianni/ideaflow`) — pushed
-- **Test**: 119/119 vitest passing · 0 errori TS app code
-- **DB**: 11 migrations applicate su Supabase `omopmpyqgnfhjrggxsgg` (ultima `011_ideas_deadline`)
-- **Ultima sessione**: [[Sessions/2026-04-21-calendar-sprint-1]] — Sprint 1 shipped
-- **Sprint corrente**: ✅ Calendar Sprint 1 COMPLETO (20/20 task). Prossimo focus: i 5 pilastri di utilità (vedi `_NextSession.md`)
+- **Test**: 134/134 vitest passing · 0 errori TS app code
+- **DB**: 13 migrations applicate su Supabase `omopmpyqgnfhjrggxsgg` (ultima `013_client_review_post`)
+- **Ultima sessione**: [[Sessions/2026-04-21-pilastri-3-5-and-bugfixes]] — Pilastri 3+5 spediti, 3 bugfix, dropdown ancora rotto
+- **Email confirmation**: ✅ attivato dashboard Supabase
+- **Pilastri fatti**: ✅ 5 (email), ✅ 3 (invitations)
+- **Pilastri aperti**: 4 (bottom-bar mobile), 2 (Ayrshare)
+- **🔴 Bug aperto**: dropdown menu si aprono in fondo alla pagina (due fix non hanno risolto). Diagnostica da riprendere prossima sessione.
 
 ### Macro-roadmap ufficiale
 
