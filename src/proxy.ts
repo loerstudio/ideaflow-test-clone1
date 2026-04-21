@@ -58,7 +58,12 @@ export async function proxy(request: NextRequest) {
     role = (data?.role as Role) ?? null
   }
 
-  const redirect = getRedirectPath(!!user, role, request.nextUrl.pathname)
+  const redirect = getRedirectPath(
+    !!user,
+    role,
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+  )
   if (redirect) {
     return NextResponse.redirect(new URL(redirect, request.url))
   }

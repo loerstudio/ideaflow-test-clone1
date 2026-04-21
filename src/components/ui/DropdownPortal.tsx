@@ -1,21 +1,17 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-interface Rect {
+interface Coords {
   top: number
   left: number
-  right: number
-  bottom: number
-  width: number
+  /** If true, the menu is flipped above the trigger because there's no space below. */
+  flippedAbove: boolean
 }
 
 interface Props {
-  /**
-   * Ref of the trigger element. The menu positions itself relative to the
-   * trigger's viewport rect and re-measures on scroll/resize while open.
-   */
+  /** Ref of the trigger element. */
   triggerRef: React.RefObject<HTMLElement | null>
   /** When true, the portal is mounted. */
   open: boolean
@@ -28,36 +24,26 @@ interface Props {
   /** Vertical gap between trigger and menu. */
   gap?: number
   children: React.ReactNode
-  /** Optional inline style merged into the menu wrapper. */
   style?: React.CSSProperties
-  /** Classes for the menu wrapper (position is handled via inline style). */
   className?: string
-  /** aria-label for the menu container. */
   ariaLabel?: string
-  /** id wired to the trigger's aria-controls. */
   menuId?: string
 }
 
-function getRect(el: HTMLElement): Rect {
-  const r = el.getBoundingClientRect()
-  return {
-    top: r.top,
-    left: r.left,
-    right: r.right,
-    bottom: r.bottom,
-    width: r.width,
-  }
-}
+const MIN_MARGIN = 8
 
 /**
- * Render a floating menu inside `document.body` so it escapes any parent
- * stacking context (backdrop-blur, transform, isolate). Positions itself
- * relative to the trigger's viewport rect.
+ * Floating menu rendered into document.body via React portal. Escapes any
+ * parent stacking context created by backdrop-blur / transform ancestors,
+ * so the menu never renders behind sibling cards.
  *
- * This avoids the bug where dropdowns rendered inside the TopBar / Sidebar
- * `backdrop-blur` stacking context would render behind sibling cards on
- * the main page, even with a high z-index, because the z-index was clipped
- * by the parent context.
+ * Positioning strategy:
+ *   1. On open, measure the trigger rect immediately.
+ *   2. Re-measure in the next animation frame to catch layout settling
+ *      (mobile browsers sometimes report stale rects right after a state
+ *      change because flex-wrap / backdrop-blur parents haven't laid out).
+ *   3. Keep listening to scroll + resize for re-positioning.
+ *   4. If there isn't enough room below the trigger, flip above it.
  */
 export default function DropdownPortal({
   triggerRef,
@@ -73,59 +59,84 @@ export default function DropdownPortal({
   menuId,
 }: Props) {
   const [mounted, setMounted] = useState(false)
-  const [rect, setRect] = useState<Rect | null>(null)
+  const [coords, setCoords] = useState<Coords | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!open) {
-      setRect(null)
+      setCoords(null)
       return
     }
-    const el = triggerRef.current
-    if (!el) return
-    setRect(getRect(el))
-    function reposition() {
-      const cur = triggerRef.current
-      if (!cur) return
-      setRect(getRect(cur))
+
+    function measure() {
+      const el = triggerRef.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const viewportW = window.innerWidth
+      const viewportH = window.innerHeight
+
+      const rawLeft =
+        align === 'right' ? r.right - width : r.left
+      const left = Math.max(
+        MIN_MARGIN,
+        Math.min(rawLeft, viewportW - width - MIN_MARGIN),
+      )
+
+      const menuH = menuRef.current?.offsetHeight ?? 0
+      const spaceBelow = viewportH - r.bottom - gap - MIN_MARGIN
+      const spaceAbove = r.top - gap - MIN_MARGIN
+      const flippedAbove =
+        menuH > 0 && spaceBelow < menuH && spaceAbove > spaceBelow
+
+      const top = flippedAbove
+        ? Math.max(MIN_MARGIN, r.top - gap - menuH)
+        : r.bottom + gap
+
+      setCoords({ top, left, flippedAbove })
     }
-    window.addEventListener('scroll', reposition, true)
-    window.addEventListener('resize', reposition)
+
+    // First measurement: synchronous. Second: after one frame so any
+    // post-state-change layout thrash has settled (flex-wrap, font-swap,
+    // mobile URL-bar hide/show).
+    measure()
+    const raf = requestAnimationFrame(measure)
+
+    window.addEventListener('scroll', measure, true)
+    window.addEventListener('resize', measure)
     return () => {
-      window.removeEventListener('scroll', reposition, true)
-      window.removeEventListener('resize', reposition)
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', measure, true)
+      window.removeEventListener('resize', measure)
     }
-  }, [open, triggerRef])
+  }, [open, align, width, gap, triggerRef])
 
-  if (!mounted || !open || !rect) return null
-
-  const top = rect.bottom + gap
-  const left = align === 'right' ? rect.right - width : rect.left
-  // Clamp within viewport.
-  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024
-  const clampedLeft = Math.max(8, Math.min(left, viewportW - width - 8))
+  if (!mounted || !open || !coords) return null
 
   return createPortal(
     <>
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 z-[2000]"
+        // Overlay sits below the menu but above every stacking context in
+        // the app so a tap anywhere outside the menu dismisses it.
+        className="fixed inset-0 z-[9998]"
       />
       <div
         ref={menuRef}
         id={menuId}
         role="menu"
         aria-label={ariaLabel}
-        className={`fixed z-[2010] ${className ?? ''}`}
+        className={`fixed z-[9999] ${className ?? ''}`}
         style={{
-          top,
-          left: clampedLeft,
+          top: coords.top,
+          left: coords.left,
           width,
+          maxHeight: `calc(100vh - ${MIN_MARGIN * 2}px)`,
+          overflowY: 'auto',
           ...style,
         }}
       >
