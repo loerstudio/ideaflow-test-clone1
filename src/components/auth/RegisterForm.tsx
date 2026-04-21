@@ -1,9 +1,10 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Mail } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Role } from '@/lib/types'
 
@@ -16,6 +17,8 @@ interface Props {
   initialEmail?: string
 }
 
+type Status = 'idle' | 'submitting' | 'error' | 'awaiting-confirmation'
+
 export default function RegisterForm({
   initialRole = 'freelancer',
   lockRole = false,
@@ -26,17 +29,29 @@ export default function RegisterForm({
   const [name, setName] = useState('')
   const [email, setEmail] = useState(initialEmail)
   const [password, setPassword] = useState('')
+  const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [confirmEmail, setConfirmEmail] = useState('')
 
   const errorRef = useRef<HTMLParagraphElement | null>(null)
+  const panelHeadingRef = useRef<HTMLHeadingElement | null>(null)
   const errorId = useId()
   const passwordHintId = useId()
+  const confirmTitleId = useId()
+
+  // When the awaiting-confirmation panel mounts, move focus to its heading
+  // so screen readers announce the state change and keyboard users land in
+  // the new content region.
+  useEffect(() => {
+    if (status === 'awaiting-confirmation') {
+      panelHeadingRef.current?.focus()
+    }
+  }, [status])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    setLoading(true)
+    setStatus('submitting')
 
     const supabase = createClient()
 
@@ -51,27 +66,77 @@ export default function RegisterForm({
     if (authError || !authData.user) {
       flushSync(() => {
         setError(authError?.message ?? 'Errore durante la registrazione.')
-        setLoading(false)
+        setStatus('error')
       })
       errorRef.current?.focus()
+      return
+    }
+
+    // Email confirmation ON: Supabase returns a user but no session until the
+    // user clicks the link in their inbox. Show the success panel and stop.
+    if (!authData.session) {
+      flushSync(() => {
+        setConfirmEmail(email)
+        setStatus('awaiting-confirmation')
+      })
       return
     }
 
     // Safety-net: se email confirmation è OFF e il trigger ha funzionato,
     // il ruolo è già corretto. Se l'utente esisteva già con ruolo sbagliato
     // (es. primi tentativi pre-fix), correggi ora.
-    // RLS `users_own` permette l'update solo su se stessi, quindi serve sessione.
-    if (authData.session) {
-      await supabase.from('users').update({ role }).eq('id', authData.user.id)
-    }
+    await supabase.from('users').update({ role }).eq('id', authData.user.id)
 
     router.push(role === 'client' ? '/client/calendar' : '/dashboard')
     router.refresh()
   }
 
+  if (status === 'awaiting-confirmation') {
+    return (
+      <section
+        aria-labelledby={confirmTitleId}
+        className="flex flex-col gap-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] p-5"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-subtle)] text-[var(--accent)]"
+          >
+            <Mail className="h-5 w-5" />
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <h2
+              id={confirmTitleId}
+              ref={panelHeadingRef}
+              tabIndex={-1}
+              className="m-0 text-base font-semibold text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[4px]"
+            >
+              Controlla la tua email
+            </h2>
+            <p className="text-sm text-[var(--text-muted)]">
+              Abbiamo inviato un link di conferma a{' '}
+              <strong className="text-[var(--text-primary)]">{confirmEmail}</strong>.
+              Clicca il link nel messaggio per attivare il tuo account.
+            </p>
+          </div>
+        </div>
+        <p className="text-xs text-[var(--text-muted)]">
+          Non trovi l&apos;email? Controlla anche spam e promozioni.
+        </p>
+        <Link
+          href="/login"
+          className="self-start text-sm font-medium text-[var(--accent)] underline underline-offset-4 hover:text-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[4px] px-1"
+        >
+          Torna al login
+        </Link>
+      </section>
+    )
+  }
+
   const inputClass = "rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] transition-colors aria-invalid:border-red-400/60"
 
-  const hasError = !!error
+  const hasError = status === 'error'
+  const loading = status === 'submitting'
 
   return (
     <form
