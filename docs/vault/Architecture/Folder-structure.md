@@ -1,4 +1,5 @@
 ---
+type: architecture
 tags: [architecture, codebase, organization]
 ---
 

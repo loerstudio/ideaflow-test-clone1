@@ -1,4 +1,5 @@
 ---
+type: index
 tags: [migration, index, database]
 aliases: [Migrations, Migrations index]
 ---

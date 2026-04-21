@@ -1,4 +1,6 @@
 ---
+type: migration
+status: applied
 tags: [migration, foundation]
 ---
 

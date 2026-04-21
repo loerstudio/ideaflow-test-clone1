@@ -1,4 +1,5 @@
 ---
+type: operation
 tags: [operations, testing, vitest]
 ---
 

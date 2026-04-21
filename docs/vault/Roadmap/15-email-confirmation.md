@@ -2,7 +2,7 @@
 type: roadmap
 priority: bassa
 effort: "15min"
-status: code-done-pending-dashboard
+status: done
 tags: [roadmap, auth]
 created: 2026-04-20
 completed: 2026-04-21

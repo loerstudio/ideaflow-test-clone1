@@ -1,0 +1,33 @@
+filters:
+  and:
+    - file.inFolder("Migrations")
+    - 'type == "migration"'
+
+formulas:
+  status_icon: 'if(status == "applied", "✅", if(status == "pending", "🟡", "⚠️"))'
+
+properties:
+  formula.status_icon:
+    displayName: ""
+  status:
+    displayName: Stato
+  date:
+    displayName: Data
+
+views:
+  - type: table
+    name: "Tutte le migrations"
+    order:
+      - file.name
+      - formula.status_icon
+      - status
+      - date
+      - tags
+
+  - type: list
+    name: "Per stato"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name

@@ -1,4 +1,5 @@
 ---
+type: decision
 tags: [decision, auth]
 date: 2026-04-20
 status: accepted

@@ -1,4 +1,5 @@
 ---
+type: architecture
 tags: [architecture, workflow, state-machine]
 aliases: [Post workflow, Post states]
 ---

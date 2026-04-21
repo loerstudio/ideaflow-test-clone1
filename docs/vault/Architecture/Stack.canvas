@@ -1,0 +1,217 @@
+{
+  "nodes": [
+    {
+      "id": "7cf975b04641c9d7",
+      "type": "group",
+      "x": -40,
+      "y": -480,
+      "width": 720,
+      "height": 220,
+      "label": "Frontend",
+      "color": "6"
+    },
+    {
+      "id": "3185c2afad5f9e4b",
+      "type": "text",
+      "x": 0,
+      "y": -440,
+      "width": 220,
+      "height": 140,
+      "text": "# Next.js 16.2\nApp Router · Server Components\n`proxy.ts` (ex middleware)\nServer Actions",
+      "color": "6"
+    },
+    {
+      "id": "b38415a0b91134f6",
+      "type": "text",
+      "x": 240,
+      "y": -440,
+      "width": 200,
+      "height": 140,
+      "text": "# React 19.2\n## Tailwind v4\n`@theme` in globals.css\nlucide-react"
+    },
+    {
+      "id": "a1b7c808d4e9e75d",
+      "type": "text",
+      "x": 460,
+      "y": -440,
+      "width": 200,
+      "height": 140,
+      "text": "# Fonts\nSpace Grotesk (display)\nPlus Jakarta Sans (body)\nGeist Mono"
+    },
+    {
+      "id": "50321c08b51cad25",
+      "type": "group",
+      "x": -40,
+      "y": -220,
+      "width": 720,
+      "height": 260,
+      "label": "Backend / DB",
+      "color": "4"
+    },
+    {
+      "id": "ee4c9f7abce0e9b7",
+      "type": "file",
+      "x": 0,
+      "y": -180,
+      "width": 220,
+      "height": 100,
+      "file": "docs/vault/Features/Auth.md"
+    },
+    {
+      "id": "221dc252271dfb04",
+      "type": "text",
+      "x": 240,
+      "y": -180,
+      "width": 200,
+      "height": 100,
+      "text": "# Supabase\nAuth · Postgres · Storage\nRealtime · RLS",
+      "color": "4"
+    },
+    {
+      "id": "66f9e932600cea97",
+      "type": "file",
+      "x": 460,
+      "y": -180,
+      "width": 200,
+      "height": 100,
+      "file": "docs/vault/Architecture/RLS-policies.md"
+    },
+    {
+      "id": "347589c4e6095e31",
+      "type": "file",
+      "x": 0,
+      "y": -60,
+      "width": 220,
+      "height": 80,
+      "file": "docs/vault/Architecture/Data-model.md"
+    },
+    {
+      "id": "0db8c5cf8b283e4a",
+      "type": "file",
+      "x": 240,
+      "y": -60,
+      "width": 200,
+      "height": 80,
+      "file": "docs/vault/Architecture/Workflow-states.md"
+    },
+    {
+      "id": "fd2ad099effe7e47",
+      "type": "file",
+      "x": 460,
+      "y": -60,
+      "width": 200,
+      "height": 80,
+      "file": "docs/vault/Migrations/_Index.md"
+    },
+    {
+      "id": "d02c145e65e42462",
+      "type": "group",
+      "x": -40,
+      "y": 80,
+      "width": 720,
+      "height": 180,
+      "label": "Media pipeline",
+      "color": "2"
+    },
+    {
+      "id": "fea2d3e332323559",
+      "type": "text",
+      "x": 0,
+      "y": 120,
+      "width": 220,
+      "height": 100,
+      "text": "# ffmpeg 8.1\nffprobe · compress H.264\nthumbnail\nstrategia adattiva 1080→480",
+      "color": "2"
+    },
+    {
+      "id": "cde363e1f9948e28",
+      "type": "text",
+      "x": 240,
+      "y": 120,
+      "width": 200,
+      "height": 100,
+      "text": "# exiftool 13.55\nstrip GPS + metadata sensibili",
+      "color": "2"
+    },
+    {
+      "id": "73cdef979850faf3",
+      "type": "file",
+      "x": 460,
+      "y": 120,
+      "width": 200,
+      "height": 100,
+      "file": "docs/vault/Features/Media-pipeline.md"
+    },
+    {
+      "id": "fccf7efeb06cbd0b",
+      "type": "group",
+      "x": -40,
+      "y": 300,
+      "width": 720,
+      "height": 180,
+      "label": "Dev tools",
+      "color": "5"
+    },
+    {
+      "id": "a8eb0e22744d32e9",
+      "type": "text",
+      "x": 0,
+      "y": 340,
+      "width": 220,
+      "height": 100,
+      "text": "# Vitest 4\nReact Testing Library\n134/134 passing",
+      "color": "5"
+    },
+    {
+      "id": "c02154c1302e53d6",
+      "type": "text",
+      "x": 240,
+      "y": 340,
+      "width": 200,
+      "height": 100,
+      "text": "# Supabase CLI 2.90\nMCP Supabase\nlive DB access in dev"
+    },
+    {
+      "id": "fc3aa329ba54d456",
+      "type": "file",
+      "x": 460,
+      "y": 340,
+      "width": 200,
+      "height": 100,
+      "file": "docs/vault/Operations/Testing.md"
+    }
+  ],
+  "edges": [
+    {
+      "id": "f538325d6777b884",
+      "fromNode": "3185c2afad5f9e4b",
+      "fromSide": "bottom",
+      "toNode": "221dc252271dfb04",
+      "toSide": "top",
+      "label": "Server Actions"
+    },
+    {
+      "id": "2c1d24b7f2614859",
+      "fromNode": "221dc252271dfb04",
+      "fromSide": "right",
+      "toNode": "66f9e932600cea97",
+      "toSide": "left",
+      "label": "RLS"
+    },
+    {
+      "id": "f84bd0380c2ba9a8",
+      "fromNode": "221dc252271dfb04",
+      "fromSide": "bottom",
+      "toNode": "fea2d3e332323559",
+      "toSide": "top",
+      "label": "Storage → pipeline"
+    },
+    {
+      "id": "e7cd852d8cc29473",
+      "fromNode": "ee4c9f7abce0e9b7",
+      "fromSide": "right",
+      "toNode": "221dc252271dfb04",
+      "toSide": "left"
+    }
+  ]
+}

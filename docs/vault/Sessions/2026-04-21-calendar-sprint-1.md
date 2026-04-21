@@ -1,4 +1,5 @@
 ---
+type: session
 tags: [session, log, calendar, sprint]
 date: 2026-04-21
 status: shipped

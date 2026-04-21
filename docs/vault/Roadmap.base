@@ -1,0 +1,56 @@
+filters:
+  and:
+    - file.inFolder("Roadmap")
+    - 'type == "roadmap"'
+
+formulas:
+  priority_icon: 'if(priority == "alta", "🔴", if(priority == "media", "🟡", "🟢"))'
+  status_icon: 'if(status == "done", "✅", if(status == "doing", "🔄", "⏳"))'
+
+properties:
+  formula.priority_icon:
+    displayName: ""
+  formula.status_icon:
+    displayName: ""
+  priority:
+    displayName: Priorità
+  effort:
+    displayName: Effort
+  status:
+    displayName: Stato
+
+views:
+  - type: table
+    name: "Da fare"
+    filters:
+      and:
+        - 'status != "done"'
+    groupBy:
+      property: priority
+      direction: ASC
+    order:
+      - formula.priority_icon
+      - file.name
+      - effort
+      - formula.status_icon
+
+  - type: table
+    name: "Done"
+    filters:
+      and:
+        - 'status == "done"'
+    order:
+      - file.name
+      - priority
+      - effort
+      - completed
+
+  - type: cards
+    name: "Board"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - formula.priority_icon
+      - effort

@@ -1,0 +1,34 @@
+filters:
+  and:
+    - file.inFolder("Decisions")
+    - 'type == "decision"'
+
+formulas:
+  status_icon: 'if(status == "accepted", "✅", if(status == "proposed", "🟡", if(status == "deprecated", "⚠️", "🔄")))'
+
+properties:
+  formula.status_icon:
+    displayName: ""
+  status:
+    displayName: Stato
+  date:
+    displayName: Data
+
+views:
+  - type: table
+    name: "ADR index"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - formula.status_icon
+      - file.name
+      - date
+      - tags
+
+  - type: table
+    name: "Cronologico"
+    order:
+      - date
+      - file.name
+      - status

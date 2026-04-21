@@ -1,0 +1,33 @@
+filters:
+  and:
+    - file.inFolder("Sessions")
+    - 'type == "session"'
+
+formulas:
+  status_icon: 'if(status == "shipped", "🚀", if(status == "ended", "✅", if(status == "in-progress", "🔄", "📌")))'
+
+properties:
+  formula.status_icon:
+    displayName: ""
+  status:
+    displayName: Stato
+  date:
+    displayName: Data
+
+views:
+  - type: table
+    name: "Timeline"
+    order:
+      - date
+      - formula.status_icon
+      - file.name
+      - tags
+
+  - type: list
+    name: "Per stato"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - date

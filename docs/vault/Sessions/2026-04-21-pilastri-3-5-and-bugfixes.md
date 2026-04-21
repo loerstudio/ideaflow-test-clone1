@@ -1,4 +1,5 @@
 ---
+type: session
 tags: [session, log, auth, invitations, bugfix, dropdown]
 date: 2026-04-21
 status: checkpoint

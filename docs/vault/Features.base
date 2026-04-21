@@ -1,0 +1,34 @@
+filters:
+  and:
+    - file.inFolder("Features")
+    - 'type == "feature"'
+
+formulas:
+  status_icon: 'if(status == "active", "🟢", if(status == "shipped", "🚀", if(status == "planned", "📋", "⏸️")))'
+
+properties:
+  formula.status_icon:
+    displayName: ""
+  status:
+    displayName: Stato
+  created:
+    displayName: Creata
+
+views:
+  - type: table
+    name: "Tutte le feature"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - formula.status_icon
+      - file.name
+      - created
+      - tags
+
+  - type: cards
+    name: "Galleria"
+    order:
+      - file.name
+      - status
+      - tags

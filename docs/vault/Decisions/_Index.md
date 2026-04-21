@@ -1,4 +1,5 @@
 ---
+type: index
 tags: [decision, adr, index]
 aliases: [Decisions, ADRs]
 ---

@@ -1,4 +1,6 @@
 ---
+type: migration
+status: applied
 tags: [migration, media, storage, workflow]
 aliases: [Migration 004, Media publishing]
 ---

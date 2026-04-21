@@ -1,4 +1,5 @@
 ---
+type: decision
 tags: [decision, ux, privacy]
 date: 2026-04-20
 status: accepted

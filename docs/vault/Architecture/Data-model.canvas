@@ -1,0 +1,298 @@
+{
+  "nodes": [
+    {
+      "id": "1e2f78c038e8b3d7",
+      "type": "group",
+      "x": -60,
+      "y": -560,
+      "width": 620,
+      "height": 180,
+      "label": "Auth / identity",
+      "color": "6"
+    },
+    {
+      "id": "2eaeeb29934e72da",
+      "type": "text",
+      "x": -20,
+      "y": -520,
+      "width": 260,
+      "height": 100,
+      "text": "# auth.users\nSupabase Auth\n1:1 mirror → public.users",
+      "color": "6"
+    },
+    {
+      "id": "40025aca0a2cb747",
+      "type": "text",
+      "x": 260,
+      "y": -520,
+      "width": 260,
+      "height": 100,
+      "text": "# users\n`role: freelancer | client`\nprofilo locale + metadata",
+      "color": "6"
+    },
+    {
+      "id": "abeb7d97172423e5",
+      "type": "group",
+      "x": -60,
+      "y": -360,
+      "width": 620,
+      "height": 180,
+      "label": "Workspace",
+      "color": "4"
+    },
+    {
+      "id": "691256072bf8eb28",
+      "type": "text",
+      "x": -20,
+      "y": -320,
+      "width": 260,
+      "height": 100,
+      "text": "# workspaces\n1 freelancer → N workspace\nowner_id → users.id",
+      "color": "4"
+    },
+    {
+      "id": "3f85237252b86950",
+      "type": "text",
+      "x": 260,
+      "y": -320,
+      "width": 260,
+      "height": 100,
+      "text": "# workspace_members\nN-N join\nclients ↔ workspace\ninvite token flow",
+      "color": "4"
+    },
+    {
+      "id": "033449a3807dc638",
+      "type": "group",
+      "x": -60,
+      "y": -160,
+      "width": 900,
+      "height": 320,
+      "label": "Post + approvals",
+      "color": "1"
+    },
+    {
+      "id": "00aa11bb22cc33dd",
+      "type": "text",
+      "x": -20,
+      "y": -120,
+      "width": 260,
+      "height": 120,
+      "text": "# posts\n`status` 8 stati\n→ Workflow-states",
+      "color": "1"
+    },
+    {
+      "id": "44ee55ff66a077b0",
+      "type": "text",
+      "x": 260,
+      "y": -120,
+      "width": 260,
+      "height": 120,
+      "text": "# post_versions\n1 per piattaforma\ncaption + hashtags"
+    },
+    {
+      "id": "88c099d0aa0bb0cc",
+      "type": "text",
+      "x": 540,
+      "y": -120,
+      "width": 260,
+      "height": 120,
+      "text": "# post_approvals\nrisposta cliente\napprovato / rifiutato + commento"
+    },
+    {
+      "id": "dd0ee1ff02131425",
+      "type": "text",
+      "x": 260,
+      "y": 20,
+      "width": 260,
+      "height": 120,
+      "text": "# post_version_media\njoin N-N\n`sort_order`"
+    },
+    {
+      "id": "3647586970a1b2c3",
+      "type": "group",
+      "x": -60,
+      "y": 180,
+      "width": 620,
+      "height": 180,
+      "label": "Media",
+      "color": "2"
+    },
+    {
+      "id": "d4e5f6a70819abcd",
+      "type": "text",
+      "x": -20,
+      "y": 220,
+      "width": 260,
+      "height": 100,
+      "text": "# media_assets\nkind · mime · dimensions · duration\nexif_stripped · retention · soft-delete",
+      "color": "2"
+    },
+    {
+      "id": "a0b1c2d3e4f50617",
+      "type": "text",
+      "x": 260,
+      "y": 220,
+      "width": 260,
+      "height": 100,
+      "text": "# media_processing_jobs\nqueue async (preparata)",
+      "color": "2"
+    },
+    {
+      "id": "2829303132333435",
+      "type": "group",
+      "x": 600,
+      "y": 180,
+      "width": 300,
+      "height": 360,
+      "label": "Collab + notify",
+      "color": "5"
+    },
+    {
+      "id": "8283848586878889",
+      "type": "text",
+      "x": 620,
+      "y": 220,
+      "width": 260,
+      "height": 80,
+      "text": "# messages\nchat workspace realtime"
+    },
+    {
+      "id": "9091929394959697",
+      "type": "text",
+      "x": 620,
+      "y": 320,
+      "width": 260,
+      "height": 80,
+      "text": "# video_ideas\nproposte cliente\ndeadline calendar"
+    },
+    {
+      "id": "9899a0a1a2a3a4a5",
+      "type": "text",
+      "x": 620,
+      "y": 420,
+      "width": 260,
+      "height": 80,
+      "text": "# appointment_slots\nmeeting proposti\nslot_status 3 stati"
+    },
+    {
+      "id": "a6a7a8a9b0b1b2b3",
+      "type": "text",
+      "x": 260,
+      "y": 400,
+      "width": 260,
+      "height": 100,
+      "text": "# notifications\nrecipient/actor/type/title/body\n+realtime + trigger auto",
+      "color": "5"
+    },
+    {
+      "id": "b4b5b6b7b8b9c0c1",
+      "type": "file",
+      "x": -20,
+      "y": 400,
+      "width": 260,
+      "height": 100,
+      "file": "docs/vault/Architecture/RLS-policies.md"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0a1b2c3d4e5f601",
+      "fromNode": "2eaeeb29934e72da",
+      "fromSide": "right",
+      "toNode": "40025aca0a2cb747",
+      "toSide": "left",
+      "label": "1:1 mirror"
+    },
+    {
+      "id": "e0c1c2c3c4c5c6c7",
+      "fromNode": "40025aca0a2cb747",
+      "fromSide": "bottom",
+      "toNode": "691256072bf8eb28",
+      "toSide": "top",
+      "label": "owns"
+    },
+    {
+      "id": "e0d8d9dadbdcdddd",
+      "fromNode": "691256072bf8eb28",
+      "fromSide": "right",
+      "toNode": "3f85237252b86950",
+      "toSide": "left",
+      "label": "N-N"
+    },
+    {
+      "id": "e0e1e2e3e4e5e6e7",
+      "fromNode": "691256072bf8eb28",
+      "fromSide": "bottom",
+      "toNode": "00aa11bb22cc33dd",
+      "toSide": "top",
+      "label": "1:N posts"
+    },
+    {
+      "id": "e0f0f1f2f3f4f5f6",
+      "fromNode": "00aa11bb22cc33dd",
+      "fromSide": "right",
+      "toNode": "44ee55ff66a077b0",
+      "toSide": "left",
+      "label": "1:N"
+    },
+    {
+      "id": "e010111213141516",
+      "fromNode": "44ee55ff66a077b0",
+      "fromSide": "right",
+      "toNode": "88c099d0aa0bb0cc",
+      "toSide": "left",
+      "label": "1:N approvals"
+    },
+    {
+      "id": "e017181920212223",
+      "fromNode": "44ee55ff66a077b0",
+      "fromSide": "bottom",
+      "toNode": "dd0ee1ff02131425",
+      "toSide": "top"
+    },
+    {
+      "id": "e024252627282930",
+      "fromNode": "dd0ee1ff02131425",
+      "fromSide": "bottom",
+      "toNode": "d4e5f6a70819abcd",
+      "toSide": "top",
+      "label": "join → media"
+    },
+    {
+      "id": "e031323334353637",
+      "fromNode": "d4e5f6a70819abcd",
+      "fromSide": "right",
+      "toNode": "a0b1c2d3e4f50617",
+      "toSide": "left"
+    },
+    {
+      "id": "e038394041424344",
+      "fromNode": "691256072bf8eb28",
+      "fromSide": "bottom",
+      "toNode": "8283848586878889",
+      "toSide": "left"
+    },
+    {
+      "id": "e045464748495051",
+      "fromNode": "691256072bf8eb28",
+      "fromSide": "bottom",
+      "toNode": "9091929394959697",
+      "toSide": "left"
+    },
+    {
+      "id": "e052535455565758",
+      "fromNode": "691256072bf8eb28",
+      "fromSide": "bottom",
+      "toNode": "9899a0a1a2a3a4a5",
+      "toSide": "left"
+    },
+    {
+      "id": "e059606162636465",
+      "fromNode": "00aa11bb22cc33dd",
+      "fromSide": "bottom",
+      "toNode": "a6a7a8a9b0b1b2b3",
+      "toSide": "top",
+      "label": "trigger notify"
+    }
+  ]
+}

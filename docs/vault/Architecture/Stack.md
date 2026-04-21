@@ -1,4 +1,5 @@
 ---
+type: architecture
 tags: [architecture, stack, tech]
 aliases: [Stack, Tech stack]
 ---

@@ -1,4 +1,5 @@
 ---
+type: index
 tags: [index, home]
 aliases: [Home, Index, Dashboard]
 ---
@@ -10,60 +11,46 @@ Knowledge base del progetto. Apri `docs/vault/` come **vault Obsidian**.
 > Primo setup:
 > 1. **Open folder as vault** → `docs/vault/`
 > 2. Plugin community consigliati: **Dataview** · **Templater** · **Linter** · **Tag Wrangler**
-> 3. Template folder: `Templates/` (già configurato in `.obsidian/templates.json`)
+> 3. Template folder: `Templates/` (configurato in `.obsidian/templates.json`)
 
 ---
 
 ## 🚀 Per riprendere
 
-→ **[[_NextSession]]** — se stai ripartendo dopo `/clear`, LEGGI QUESTA PER PRIMA
+→ **[[_NextSession]]** — se stai ripartendo dopo `/clear`, leggi qui
 → [[_Resume]] — briefing rapido + prompt Claude
-→ [[Roadmap]] — TODO con Dataview live
-→ [[Sessions/2026-04-21-a11y-calendar-planning]] — ultima sessione
-
----
+→ [[Roadmap]] — TODO live (via Base)
 
 ## 🧭 Navigazione
 
 ### Architettura
-- [[Architecture/Stack]] · [[Architecture/Data-model]] · [[Architecture/RLS-policies]] · [[Architecture/Workflow-states]] · [[Architecture/Folder-structure]]
+- Canvas: [[Architecture/Stack.canvas|Stack visual]] · [[Architecture/Data-model.canvas|Data model visual]]
+- Note: [[Architecture/Stack]] · [[Architecture/Data-model]] · [[Architecture/RLS-policies]] · [[Architecture/Workflow-states]] · [[Architecture/Folder-structure]]
 
 ### Feature attive
 
-```dataview
-list
-from "Features"
-where type = "feature" and status = "active"
-sort file.name asc
-```
+![[Features.base]]
 
 ### Decisioni (ADR)
-- [[Decisions/_Index]]
+- Indice live: [[Decisions.base]] — oppure [[Decisions/_Index]]
 
 ### Migrazioni
-- [[Migrations/_Index]]
+- Indice live: [[Migrations.base]] — oppure [[Migrations/_Index]]
 
 ### Operatività
 - [[Operations/Development]] · [[Operations/Testing]] · [[Operations/Deploy]] · [[Operations/Troubleshooting]]
 
 ### Sessioni
 
-```dataview
-table without id file.link as Sessione, date as Data
-from "Sessions"
-sort date desc
-limit 5
-```
+![[Sessions.base]]
 
 ### Snapshots
 - [[Snapshots/2026-04-20-db-state]]
 
-### Piani & spec attivi
+### Piani & spec attivi (fuori vault)
 
-- **Spec calendar Sprint 1**: `../superpowers/specs/2026-04-21-calendar-sprint-1-design.md` (month view split layout + filter + entità)
-- **Plan calendar Sprint 1**: `../superpowers/plans/2026-04-21-calendar-sprint-1-implementation.md` (20 task, Task 1-4 done)
-- `../superpowers/plans/` — altri piani implementativi
-- `../superpowers/specs/` — spec design originali
+- `docs/superpowers/specs/` — spec design
+- `docs/superpowers/plans/` — plan implementativi
 
 ---
 
@@ -71,16 +58,16 @@ limit 5
 
 | Area | Stato |
 |---|---|
-| Schema DB | 11 migrations ✅ (ultima: `011_ideas_deadline`) |
-| Auth Supabase | ✅ |
+| Schema DB | 13 migrations ✅ (ultima: `013_client_review_post`) |
+| Auth Supabase | ✅ + email confirmation + invitation token |
 | Media pipeline | ✅ ffmpeg + exiftool |
 | Post approval | ✅ 8 stati + feedback |
 | Notifiche realtime | ✅ bell + trigger |
 | Design refresh | ✅ |
-| Test | 81/81 passing |
-| Calendar Sprint 1 | 🔄 in corso (Task 4/20) |
-| Auth WCAG 2.2 AA | ✅ GO (5 blocker + 7 quick wins risolti) |
-| TypeScript | 0 errori app code |
+| Test | 134/134 passing · 0 errori TS app code |
+| Pilastri fatti | 3 (invitations), 5 (email) |
+| Pilastri aperti | 4 (bottom-bar mobile), 2 (Ayrshare) |
+| Bug aperto | 🔴 dropdown positioning (vedi [[_NextSession]]) |
 
 ---
 
@@ -90,5 +77,5 @@ limit 5
 
 ## 🗂️ Cartelle nascoste
 
-- `_Archive/` — note storiche non operative (es. Design-skills, 40 note). Escluso da search/graph via `userIgnoreFilters`.
-- `Templates/` — scaffold per nuove note. Escluso da search.
+- `_Archive/` — note storiche non operative. Escluso da search via `userIgnoreFilters`.
+- `Templates/` — scaffold per nuove note.

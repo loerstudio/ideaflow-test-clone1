@@ -1,4 +1,5 @@
 ---
+type: architecture
 tags: [architecture, database, data-model]
 aliases: [Data model, Schema, ER]
 ---

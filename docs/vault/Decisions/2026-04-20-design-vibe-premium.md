@@ -1,4 +1,5 @@
 ---
+type: decision
 tags: [decision, design]
 date: 2026-04-20
 status: accepted

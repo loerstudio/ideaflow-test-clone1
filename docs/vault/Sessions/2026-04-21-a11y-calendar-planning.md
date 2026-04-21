@@ -1,4 +1,5 @@
 ---
+type: session
 tags: [session, sprint, log, a11y, calendar]
 date: 2026-04-21
 status: in-progress

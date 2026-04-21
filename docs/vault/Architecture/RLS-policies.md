@@ -1,4 +1,5 @@
 ---
+type: architecture
 tags: [architecture, rls, security, supabase]
 aliases: [RLS, Row Level Security, Policies]
 ---
