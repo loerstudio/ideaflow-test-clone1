@@ -21,6 +21,7 @@ Tutte in `supabase/migrations/NNN_name.sql`. Applicate via `mcp__supabase__apply
 | 010 | `010_notifications.sql` | 2026-04-20 | Tabella notifications + 2 trigger automatici ([[010-notifications]]) |
 | 011 | `011_ideas_deadline.sql` | 2026-04-21 | Optional deadline date on `video_ideas` so ideas appear on the calendar ([[011-ideas-deadline]]) |
 | 012 | `012_workspace_invitations.sql` | 2026-04-21 | Invitation-token flow: `workspace_invitations` table + `preview_invitation` / `accept_invitation` RPC. Replaces `list_available_clients` privacy leak ([[012-workspace-invitations]]) |
+| 013 | `013_client_review_post.sql` | 2026-04-21 | SECURITY DEFINER RPC `client_review_post` che centralizza la review cliente (approvals + posts.status). Fix silent-no-op quando client faceva UPDATE su posts senza RLS ([[013-client-review-post]]) |
 
 ## Policy-changes e RPC riassunto
 

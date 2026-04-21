@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { markNotificationRead, markAllNotificationsRead } from '@/lib/notifications/actions'
+import DropdownPortal from '@/components/ui/DropdownPortal'
 import type { Notification, NotificationType } from '@/lib/notifications/queries'
 
 interface Props {
@@ -57,7 +58,7 @@ export default function NotificationBell({ initialNotifications, initialUnread, 
   const [notifications, setNotifications] = useState(initialNotifications)
   const [unread, setUnread] = useState(initialUnread)
   const [pending, startTransition] = useTransition()
-  const wrapperRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   // Realtime subscription
   useEffect(() => {
@@ -85,16 +86,6 @@ export default function NotificationBell({ initialNotifications, initialUnread, 
     }
   }, [currentUserId])
 
-  // Close on outside click
-  useEffect(() => {
-    if (!open) return
-    function onClickOutside(e: MouseEvent) {
-      if (!wrapperRef.current?.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [open])
-
   function onItemClick(n: Notification) {
     if (!n.read_at) {
       setNotifications((curr) =>
@@ -121,8 +112,9 @@ export default function NotificationBell({ initialNotifications, initialUnread, 
   }
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={`Notifiche${unread > 0 ? ` (${unread} non lette)` : ''}`}
@@ -144,12 +136,17 @@ export default function NotificationBell({ initialNotifications, initialUnread, 
         )}
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          className="animate-mount absolute right-0 top-[calc(100%+6px)] z-50 w-[360px] max-w-[92vw] overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl"
-          style={{ boxShadow: 'var(--shadow-elevation)' }}
-        >
+      <DropdownPortal
+        triggerRef={triggerRef}
+        open={open}
+        onClose={() => setOpen(false)}
+        align="right"
+        width={360}
+        ariaLabel="Notifiche"
+        className="animate-mount overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl"
+        style={{ boxShadow: 'var(--shadow-elevation)', maxWidth: '92vw' }}
+      >
+        <div role="presentation">
           <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
             <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">Notifiche</h3>
             {unread > 0 && (
@@ -226,7 +223,7 @@ export default function NotificationBell({ initialNotifications, initialUnread, 
             </ul>
           )}
         </div>
-      )}
+      </DropdownPortal>
     </div>
   )
 }

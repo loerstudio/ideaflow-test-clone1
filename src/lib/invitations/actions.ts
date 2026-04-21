@@ -2,8 +2,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { getAppOrigin } from './origin'
 
 /**
  * Generate an opaque URL-safe invitation token. 32 bytes of entropy →
@@ -15,18 +15,6 @@ function generateToken(): string {
   // btoa handles base64; swap to URL-safe alphabet and strip padding.
   const b64 = btoa(String.fromCharCode(...bytes))
   return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
-}
-
-async function getAppOrigin(): Promise<string> {
-  const envOrigin =
-    process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
-  if (envOrigin) return envOrigin.replace(/\/+$/, '')
-  // Fallback: reconstruct from request headers (dev server, preview, etc.).
-  const h = await headers()
-  const host = h.get('host') ?? 'localhost:3000'
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
-  return `${proto}://${host}`
 }
 
 export async function createInvitation(

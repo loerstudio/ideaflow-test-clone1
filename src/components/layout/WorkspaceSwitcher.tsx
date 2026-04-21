@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Plus } from 'lucide-react'
 import { switchWorkspace } from '@/lib/workspace/actions'
+import DropdownPortal from '@/components/ui/DropdownPortal'
 import type { Workspace } from '@/lib/types'
 
 interface Props {
@@ -58,59 +59,54 @@ export default function WorkspaceSwitcher({ workspaces, activeWorkspace }: Props
         />
       </button>
 
-      {open && (
-        <>
-          {/* Backdrop: cattura click fuori. z-40 sotto al menu z-50, sopra al resto. */}
-          <div
-            className="fixed inset-0 z-40"
+      <DropdownPortal
+        triggerRef={triggerRef}
+        open={open}
+        onClose={() => setOpen(false)}
+        align="left"
+        width={224}
+        menuId={menuId}
+        ariaLabel="Seleziona workspace"
+        className="overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] py-1 backdrop-blur-xl animate-mount"
+        style={{
+          boxShadow: '0 12px 40px rgba(0,0,0,0.65), 0 0 0 1px rgba(168,85,247,0.08)',
+        }}
+      >
+        {workspaces.length === 0 && (
+          <p className="px-3 py-2 text-xs text-[var(--text-muted)]">
+            Nessun workspace. Creane uno.
+          </p>
+        )}
+        {workspaces.map((ws) => {
+          const isActive = ws.id === activeWorkspace?.id
+          return (
+            <button
+              key={ws.id}
+              role="menuitemradio"
+              aria-checked={isActive}
+              onClick={() => handleSwitch(ws.id)}
+              className={`flex w-full cursor-pointer items-center px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--surface)] focus:bg-[var(--surface)] focus:outline-none ${
+                isActive
+                  ? 'font-medium text-[var(--accent-light)]'
+                  : 'text-[var(--text-primary)]'
+              }`}
+            >
+              {ws.name}
+            </button>
+          )
+        })}
+        <div className="mt-1 border-t border-[var(--border)]">
+          <Link
+            href="/clients"
+            role="menuitem"
             onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          {/* Menu: z-50 per stare sopra TopBar backdrop-blur stacking context. */}
-          <div
-            id={menuId}
-            role="menu"
-            aria-label="Seleziona workspace"
-            className="absolute left-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] py-1 backdrop-blur-xl animate-mount"
-            style={{ boxShadow: '0 12px 40px rgba(0,0,0,0.65), 0 0 0 1px rgba(168,85,247,0.08)' }}
+            className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text-primary)] focus:bg-[var(--surface)] focus:text-[var(--text-primary)] focus:outline-none"
           >
-            {workspaces.length === 0 && (
-              <p className="px-3 py-2 text-xs text-[var(--text-muted)]">
-                Nessun workspace. Creane uno.
-              </p>
-            )}
-            {workspaces.map((ws) => {
-              const isActive = ws.id === activeWorkspace?.id
-              return (
-                <button
-                  key={ws.id}
-                  role="menuitemradio"
-                  aria-checked={isActive}
-                  onClick={() => handleSwitch(ws.id)}
-                  className={`flex w-full cursor-pointer items-center px-3 py-2 text-left text-sm transition-colors hover:bg-[var(--surface)] focus:bg-[var(--surface)] focus:outline-none ${
-                    isActive
-                      ? 'font-medium text-[var(--accent-light)]'
-                      : 'text-[var(--text-primary)]'
-                  }`}
-                >
-                  {ws.name}
-                </button>
-              )
-            })}
-            <div className="mt-1 border-t border-[var(--border)]">
-              <Link
-                href="/clients"
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text-primary)] focus:bg-[var(--surface)] focus:text-[var(--text-primary)] focus:outline-none"
-              >
-                <Plus size={14} aria-hidden="true" />
-                Nuovo workspace
-              </Link>
-            </div>
-          </div>
-        </>
-      )}
+            <Plus size={14} aria-hidden="true" />
+            Nuovo workspace
+          </Link>
+        </div>
+      </DropdownPortal>
     </div>
   )
 }

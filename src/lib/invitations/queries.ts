@@ -1,18 +1,7 @@
 // src/lib/invitations/queries.ts
-import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { getAppOrigin } from './origin'
 import type { InvitationPreview, PendingInvitation } from '@/lib/types'
-
-async function getAppOrigin(): Promise<string> {
-  const envOrigin =
-    process.env.NEXT_PUBLIC_APP_URL ??
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null)
-  if (envOrigin) return envOrigin.replace(/\/+$/, '')
-  const h = await headers()
-  const host = h.get('host') ?? 'localhost:3000'
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
-  return `${proto}://${host}`
-}
 
 /** Pending invitations for a workspace — not used and not expired. */
 export async function listPendingInvitations(

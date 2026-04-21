@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Plus, FileText, Calendar, Lightbulb } from 'lucide-react'
+import DropdownPortal from '@/components/ui/DropdownPortal'
 
 const ITEMS = [
   { href: '/posts/new', label: 'Nuovo post', Icon: FileText },
@@ -19,7 +20,18 @@ export default function NewItemDropdown() {
 
   useEffect(() => {
     if (!open) return
-    itemRefs.current[0]?.focus()
+    let raf = 0
+    let attempts = 0
+    const tryFocus = () => {
+      const first = itemRefs.current[0]
+      if (first) {
+        first.focus()
+        return
+      }
+      if (attempts++ < 5) raf = requestAnimationFrame(tryFocus)
+    }
+    raf = requestAnimationFrame(tryFocus)
+    return () => cancelAnimationFrame(raf)
   }, [open])
 
   useEffect(() => {
@@ -73,42 +85,37 @@ export default function NewItemDropdown() {
         Nuovo
       </button>
 
-      {open && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            id={menuId}
-            role="menu"
-            aria-label="Crea nuovo"
-            className="absolute right-0 top-[calc(100%+6px)] z-50 w-52 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] py-1 backdrop-blur-xl"
-            style={{
-              boxShadow:
-                '0 12px 40px rgba(0,0,0,0.65), 0 0 0 1px rgba(168,85,247,0.08)',
+      <DropdownPortal
+        triggerRef={triggerRef}
+        open={open}
+        onClose={() => setOpen(false)}
+        align="right"
+        width={208}
+        menuId={menuId}
+        ariaLabel="Crea nuovo"
+        className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] py-1 backdrop-blur-xl"
+        style={{
+          boxShadow:
+            '0 12px 40px rgba(0,0,0,0.65), 0 0 0 1px rgba(168,85,247,0.08)',
+        }}
+      >
+        {ITEMS.map(({ href, label, Icon }, i) => (
+          <Link
+            key={href}
+            role="menuitem"
+            href={href}
+            ref={(el) => {
+              itemRefs.current[i] = el
             }}
+            onClick={() => setOpen(false)}
+            onKeyDown={(e) => handleItemKeyDown(e, i)}
+            className="flex items-center gap-2 px-3 py-2 text-[13px] text-[var(--text-primary)] transition-colors hover:bg-[var(--background)] focus-visible:outline-none focus-visible:bg-[var(--background)]"
           >
-            {ITEMS.map(({ href, label, Icon }, i) => (
-              <Link
-                key={href}
-                role="menuitem"
-                href={href}
-                ref={(el) => {
-                  itemRefs.current[i] = el
-                }}
-                onClick={() => setOpen(false)}
-                onKeyDown={(e) => handleItemKeyDown(e, i)}
-                className="flex items-center gap-2 px-3 py-2 text-[13px] text-[var(--text-primary)] transition-colors hover:bg-[var(--background)] focus-visible:outline-none focus-visible:bg-[var(--background)]"
-              >
-                <Icon size={14} className="text-[var(--text-muted)]" aria-hidden="true" />
-                {label}
-              </Link>
-            ))}
-          </div>
-        </>
-      )}
+            <Icon size={14} className="text-[var(--text-muted)]" aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </DropdownPortal>
     </div>
   )
 }

@@ -5,110 +5,65 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 
 /**
- * Cliente approva un post.
- * - Inserisce/aggiorna post_approvals con status='approved'
- * - Cambia post.status → 'approved' + approved_at
+ * Record a client-side review decision via the `client_review_post` RPC.
+ *
+ * Why a single RPC: the previous two-step action (upsert post_approvals +
+ * update posts.status) silently dropped the posts update because RLS had
+ * no UPDATE policy for clients on posts. The RPC is SECURITY DEFINER, runs
+ * both writes atomically, and performs the authorization check itself.
  */
+async function callClientReview(
+  postId: string,
+  decision: 'approve' | 'changes' | 'reject',
+  comment: string | null,
+): Promise<void> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) throw new Error('Non autenticato')
+
+  const { error } = await supabase.rpc('client_review_post', {
+    p_post_id: postId,
+    p_decision: decision,
+    p_comment: comment,
+  })
+  if (error) {
+    // Map structured SQLSTATE messages to friendlier Italian errors.
+    const msg = error.message ?? ''
+    if (msg.includes('AUTH_REQUIRED')) throw new Error('Non autenticato')
+    if (msg.includes('NOT_A_CLIENT')) throw new Error('Solo i clienti possono approvare')
+    if (msg.includes('POST_NOT_FOUND')) throw new Error('Post non trovato')
+    if (msg.includes('POST_NOT_REVIEWABLE'))
+      throw new Error('Il post non è più in revisione')
+    if (msg.includes('NOT_WORKSPACE_MEMBER'))
+      throw new Error('Non sei membro di questo workspace')
+    if (msg.includes('COMMENT_REQUIRED'))
+      throw new Error('Il commento è obbligatorio per richiedere modifiche')
+    if (msg.includes('INVALID_DECISION')) throw new Error('Decisione non valida')
+    throw new Error(msg || 'Errore durante il salvataggio')
+  }
+
+  revalidatePath('/client/calendar')
+  revalidatePath('/calendar')
+  revalidatePath('/dashboard')
+}
+
 export async function approvePost(postId: string, comment?: string): Promise<void> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Non autenticato')
-
-  const { error: approvalErr } = await supabase
-    .from('post_approvals')
-    .upsert(
-      {
-        post_id: postId,
-        client_id: user.id,
-        status: 'approved',
-        comment: comment ?? null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'post_id,client_id' },
-    )
-  if (approvalErr) throw approvalErr
-
-  const { error: postErr } = await supabase
-    .from('posts')
-    .update({
-      status: 'approved',
-      approved_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', postId)
-  if (postErr) throw postErr
-
-  revalidatePath('/client/calendar')
-  revalidatePath('/calendar')
-  revalidatePath('/dashboard')
+  await callClientReview(postId, 'approve', comment ?? null)
 }
 
-/** Cliente chiede modifiche → post torna a draft (freelancer rimette mano). */
 export async function requestChanges(postId: string, comment: string): Promise<void> {
-  if (!comment.trim()) throw new Error('Il commento è obbligatorio per richiedere modifiche.')
-
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Non autenticato')
-
-  const { error: approvalErr } = await supabase
-    .from('post_approvals')
-    .upsert(
-      {
-        post_id: postId,
-        client_id: user.id,
-        status: 'rejected',
-        comment: comment.trim(),
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'post_id,client_id' },
-    )
-  if (approvalErr) throw approvalErr
-
-  const { error: postErr } = await supabase
-    .from('posts')
-    .update({
-      status: 'changes_requested',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', postId)
-  if (postErr) throw postErr
-
-  revalidatePath('/client/calendar')
-  revalidatePath('/calendar')
-  revalidatePath('/dashboard')
+  if (!comment.trim()) {
+    throw new Error('Il commento è obbligatorio per richiedere modifiche.')
+  }
+  await callClientReview(postId, 'changes', comment.trim())
 }
 
-/** Cliente rifiuta definitivamente. Post status='rejected', terminale. */
 export async function rejectPost(postId: string, comment?: string): Promise<void> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Non autenticato')
-
-  const { error: approvalErr } = await supabase
-    .from('post_approvals')
-    .upsert(
-      {
-        post_id: postId,
-        client_id: user.id,
-        status: 'rejected',
-        comment: comment ?? null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'post_id,client_id' },
-    )
-  if (approvalErr) throw approvalErr
-
-  const { error: postErr } = await supabase
-    .from('posts')
-    .update({
-      status: 'rejected',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', postId)
-  if (postErr) throw postErr
-
-  revalidatePath('/client/calendar')
-  revalidatePath('/calendar')
-  revalidatePath('/dashboard')
+  await callClientReview(
+    postId,
+    'reject',
+    comment && comment.trim().length > 0 ? comment.trim() : null,
+  )
 }

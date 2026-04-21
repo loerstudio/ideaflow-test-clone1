@@ -1,6 +1,6 @@
 // src/test/calendar/CalendarFilter.test.tsx
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import CalendarFilter, {
   readFilterFromStorage,
 } from '@/components/calendar/CalendarFilter'
@@ -65,23 +65,27 @@ describe('CalendarFilter', () => {
     expect(onChange).toHaveBeenCalledWith(expect.not.arrayContaining(['idea']))
   })
 
-  it('moves focus to the first menu item when opened', () => {
+  it('moves focus to the first menu item when opened', async () => {
     render(<CalendarFilter value={['post', 'appointment', 'idea']} onChange={() => {}} />)
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: /tutti i tipi/i }))
     })
-    const first = screen.getAllByRole('menuitemcheckbox')[0]
-    expect(document.activeElement).toBe(first)
+    await waitFor(() => {
+      const first = screen.getAllByRole('menuitemcheckbox')[0]
+      expect(document.activeElement).toBe(first)
+    })
   })
 
-  it('ArrowDown moves focus to next menu item, ArrowUp to previous, wraps', () => {
+  it('ArrowDown moves focus to next menu item, ArrowUp to previous, wraps', async () => {
     render(<CalendarFilter value={['post', 'appointment', 'idea']} onChange={() => {}} />)
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: /tutti i tipi/i }))
     })
+    await waitFor(() => {
+      const items = screen.getAllByRole('menuitemcheckbox')
+      expect(document.activeElement).toBe(items[0])
+    })
     const items = screen.getAllByRole('menuitemcheckbox')
-    // Opens with focus on first
-    expect(document.activeElement).toBe(items[0])
     fireEvent.keyDown(items[0], { key: 'ArrowDown' })
     expect(document.activeElement).toBe(items[1])
     fireEvent.keyDown(items[1], { key: 'ArrowDown' })
@@ -92,12 +96,12 @@ describe('CalendarFilter', () => {
     expect(document.activeElement).toBe(items[2]) // wraps backwards
   })
 
-  it('Home/End jump to first/last menu items', () => {
+  it('Home/End jump to first/last menu items', async () => {
     render(<CalendarFilter value={['post', 'appointment', 'idea']} onChange={() => {}} />)
     act(() => {
       fireEvent.click(screen.getByRole('button', { name: /tutti i tipi/i }))
     })
-    const items = screen.getAllByRole('menuitemcheckbox')
+    const items = await screen.findAllByRole('menuitemcheckbox')
     fireEvent.keyDown(items[0], { key: 'End' })
     expect(document.activeElement).toBe(items[2])
     fireEvent.keyDown(items[2], { key: 'Home' })

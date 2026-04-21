@@ -3,6 +3,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import DropdownPortal from '@/components/ui/DropdownPortal'
 import type { CalendarEntityType } from '@/lib/types'
 
 const STORAGE_KEY = 'ideaflow:calendar:filter:v1'
@@ -48,12 +49,23 @@ export default function CalendarFilter({ value, onChange }: Props) {
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
 
-  // When the menu opens, move focus to the first item. When it closes, restore
-  // focus to the trigger so keyboard users aren't stranded.
+  // When the menu opens, move focus to the first item. The menu is rendered
+  // via a portal whose children mount on a second render, so we poll with
+  // rAF until the ref is populated before focusing.
   useEffect(() => {
     if (!open) return
-    const first = itemRefs.current[0]
-    first?.focus()
+    let raf = 0
+    let attempts = 0
+    const tryFocus = () => {
+      const first = itemRefs.current[0]
+      if (first) {
+        first.focus()
+        return
+      }
+      if (attempts++ < 5) raf = requestAnimationFrame(tryFocus)
+    }
+    raf = requestAnimationFrame(tryFocus)
+    return () => cancelAnimationFrame(raf)
   }, [open])
 
   useEffect(() => {
@@ -125,24 +137,21 @@ export default function CalendarFilter({ value, onChange }: Props) {
         />
       </button>
 
-      {open && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => setOpen(false)}
-            aria-hidden="true"
-          />
-          <div
-            id={menuId}
-            role="menu"
-            aria-label="Filtro tipi di evento"
-            className="absolute right-0 top-[calc(100%+6px)] z-50 w-52 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] py-1 backdrop-blur-xl"
-            style={{
-              boxShadow:
-                '0 12px 40px rgba(0,0,0,0.65), 0 0 0 1px rgba(168,85,247,0.08)',
-            }}
-          >
-            {ALL.map((t, i) => {
+      <DropdownPortal
+        triggerRef={triggerRef}
+        open={open}
+        onClose={() => setOpen(false)}
+        align="right"
+        width={208}
+        menuId={menuId}
+        ariaLabel="Filtro tipi di evento"
+        className="rounded-[8px] border border-[var(--border)] bg-[var(--surface)] py-1 backdrop-blur-xl"
+        style={{
+          boxShadow:
+            '0 12px 40px rgba(0,0,0,0.65), 0 0 0 1px rgba(168,85,247,0.08)',
+        }}
+      >
+        {ALL.map((t, i) => {
               const checked = value.includes(t)
               const isLast = checked && lastRemainingOnlyType === t
               return (
@@ -188,9 +197,7 @@ export default function CalendarFilter({ value, onChange }: Props) {
                 </button>
               )
             })}
-          </div>
-        </>
-      )}
+      </DropdownPortal>
     </div>
   )
 }
