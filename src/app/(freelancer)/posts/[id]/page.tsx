@@ -8,10 +8,37 @@ import { notFound, redirect } from 'next/navigation'
 import { Pencil, Trash2, Send, CheckCircle } from 'lucide-react'
 import { getPostWithMedia } from '@/lib/posts/queries'
 import { getActiveWorkspace } from '@/lib/workspace/queries'
+import { createClient } from '@/lib/supabase/server'
 import PostActions from '@/components/posts/PostActions'
+import PublishControls, { type SocialAccountLite } from '@/components/posts/PublishControls'
 import MediaThumbnail from '@/components/media/MediaThumbnail'
 import PostStatusBadge from '@/components/posts/PostStatusBadge'
 import type { Platform } from '@/lib/types'
+
+// IdeaFlow short platform code → Postiz raw identifier used in social_account.platform
+const PLATFORM_TO_POSTIZ: Record<string, string> = {
+  instagram: 'instagram-standalone',
+  tiktok:    'tiktok',
+  linkedin:  'linkedin',
+  facebook:  'facebook',
+  x:         'x',
+}
+
+async function getFirstEnabledAccount(
+  workspaceId: string,
+  postizPlatform: string,
+): Promise<SocialAccountLite | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('social_account')
+    .select('id, label, profile, platform')
+    .eq('workspace_id', workspaceId)
+    .eq('platform', postizPlatform)
+    .eq('disabled', false)
+    .limit(1)
+    .maybeSingle<SocialAccountLite>()
+  return data
+}
 
 const PLATFORM_LABEL: Record<Platform, string> = {
   instagram: 'Instagram',
@@ -30,6 +57,18 @@ export default async function PostDetailPage({ params }: Props) {
   const [post, workspace] = await Promise.all([getPostWithMedia(id), getActiveWorkspace()])
   if (!workspace) redirect('/clients')
   if (!post) notFound()
+
+  // Resolve the first instagram post_version + matching enabled social_account.
+  // Slice 1 targets only IG; multi-platform comes in PR2.
+  const instagramVersion = post.post_versions.find((v) => v.platform === 'instagram')
+  const instagramAccount = instagramVersion
+    ? await getFirstEnabledAccount(workspace.id, PLATFORM_TO_POSTIZ.instagram)
+    : null
+  const canPublishToInstagram =
+    post.status === 'approved' &&
+    instagramVersion !== undefined &&
+    instagramAccount !== null &&
+    instagramVersion.media.length > 0
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -62,6 +101,26 @@ export default async function PostDetailPage({ params }: Props) {
           <PostActions postId={post.id} currentStatus={post.status} />
         </div>
       </header>
+
+      {/* Publish to Instagram via Postiz (only when approved + IG version + IG account + media) */}
+      {canPublishToInstagram && instagramVersion && instagramAccount && (
+        <section
+          aria-label="Pubblicazione su Instagram"
+          className="animate-mount flex flex-col gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="text-sm">
+            <p className="font-medium text-[var(--text-primary)]">Pronto da pubblicare</p>
+            <p className="text-xs text-[var(--text-muted)]">
+              Account collegato: <strong className="font-mono">@{instagramAccount.profile ?? instagramAccount.label}</strong>
+            </p>
+          </div>
+          <PublishControls
+            postId={post.id}
+            versionId={instagramVersion.id}
+            account={instagramAccount}
+          />
+        </section>
+      )}
 
       {/* Versioni per piattaforma */}
       {post.post_versions.length === 0 ? (
